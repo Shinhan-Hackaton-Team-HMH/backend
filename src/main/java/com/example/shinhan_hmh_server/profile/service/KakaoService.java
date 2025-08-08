@@ -15,8 +15,6 @@ import org.springframework.util.LinkedMultiValueMap;
 import org.springframework.util.MultiValueMap;
 import reactor.core.publisher.Mono;
 
-import java.util.LinkedHashMap;
-import java.util.Map;
 
 @Slf4j
 @Service
@@ -54,20 +52,20 @@ public class KakaoService {
                     .retrieve()
                     .onStatus(HttpStatusCode::is4xxClientError, res ->
                             res.bodyToMono(String.class).flatMap(body -> {
-                                log.error("❌ 400 에러 - 잘못된 요청: {}", body);
+                                log.error("400 에러 - 잘못된 요청: {}", body);
                                 return Mono.error(new RuntimeException("Kakao 400 에러: " + body));
                             })
                     )
                     .onStatus(HttpStatusCode::is5xxServerError, res ->
                             res.bodyToMono(String.class).flatMap(body -> {
-                                log.error("❌ 500 에러 - 서버 오류: {}", body);
+                                log.error("500 에러 - 서버 오류: {}", body);
                                 return Mono.error(new RuntimeException("Kakao 서버 에러: " + body));
                             })
                     )
                     .bodyToMono(String.class)
                     .block();
 
-            log.info("✅ Kakao access_token 응답 원문: {}", kakaoResponse);
+            log.info("Kakao access_token 응답 원문: {}", kakaoResponse);
 
             // JSON 파싱해서 DTO로 매핑
             ObjectMapper objectMapper = new ObjectMapper();
@@ -77,35 +75,10 @@ public class KakaoService {
             return response.getAccessToken();
 
         } catch (Exception e) {
-            log.error("🚨 access_token 발급 중 예외 발생: {}", e.getMessage(), e);
+            log.error("access_token 발급 중 예외 발생: {}", e.getMessage(), e);
             throw new RuntimeException("카카오 access_token 발급 실패", e);
         }
     }
-
-
-//    // kakao 에서 Access 토큰 발급 받음
-//    public String getAccessTokenFromKakao(String code) {
-//        MultiValueMap<String, String> formData = new LinkedMultiValueMap<>();
-//        formData.add("grant_type", "authorization_code");
-//        formData.add("client_id", clientId);
-//        formData.add("redirect_uri", redirectUri);
-//        formData.add("code", code);
-//
-//        KakaoTokenResponseDto response = webClient.post()
-//                .uri(KAUTH_TOKEN_URL + "/oauth/token")
-//                .header(HttpHeaders.CONTENT_TYPE, MediaType.APPLICATION_FORM_URLENCODED_VALUE)
-//                .body(BodyInserters.fromFormData(formData))
-//                .retrieve()
-//                .onStatus(HttpStatusCode::is4xxClientError,
-//                        res -> Mono.error(new RuntimeException("잘못된 요청입니다")))
-//                .onStatus(HttpStatusCode::is5xxServerError,
-//                        res -> Mono.error(new RuntimeException("카카오 서버 오류입니다")))
-//                .bodyToMono(KakaoTokenResponseDto.class)
-//                .block();
-//
-//        log.info("[카카오] access_token: {}", response.getAccessToken());
-//        return response.getAccessToken();
-//    }
 
     // 토큰으로 사용자 정보 조회
     // 오류 부분
