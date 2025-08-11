@@ -15,13 +15,12 @@ import org.springframework.util.LinkedMultiValueMap;
 import org.springframework.util.MultiValueMap;
 import reactor.core.publisher.Mono;
 
-
 @Slf4j
 @Service
 public class KakaoService {
 
     private final String clientId;
-    private final String redirectUri;  // ⬅️ 중요! redirect_uri 필요함
+    private final String redirectUri;
     private final WebClient webClient;
 
     private static final String KAUTH_TOKEN_URL = "https://kauth.kakao.com";
@@ -29,7 +28,7 @@ public class KakaoService {
 
     public KakaoService(
             @Value("${kakao.client_id}") String clientId,
-            @Value("${kakao.redirect_uri}") String redirectUri  // ⬅️ application.yml에 같이 넣어둬야 함
+            @Value("${kakao.redirect_uri}") String redirectUri
     ) {
         this.clientId = clientId;
         this.redirectUri = redirectUri;
@@ -44,7 +43,6 @@ public class KakaoService {
         formData.add("code", code);
 
         try {
-            // Kakao 응답을 문자열로 먼저 받아서 내용 로그로 확인
             String kakaoResponse = webClient.post()
                     .uri(KAUTH_TOKEN_URL + "/oauth/token")
                     .header(HttpHeaders.CONTENT_TYPE, MediaType.APPLICATION_FORM_URLENCODED_VALUE)
@@ -67,7 +65,6 @@ public class KakaoService {
 
             log.info("Kakao access_token 응답 원문: {}", kakaoResponse);
 
-            // JSON 파싱해서 DTO로 매핑
             ObjectMapper objectMapper = new ObjectMapper();
             KakaoTokenResponseDto response = objectMapper.readValue(kakaoResponse, KakaoTokenResponseDto.class);
 
@@ -80,16 +77,12 @@ public class KakaoService {
         }
     }
 
-    // 토큰으로 사용자 정보 조회
-    // 오류 부분
+    // 수정된 부분: GET 요청에 Content-Type 헤더를 제거했습니다.
     public KakaoUserInfoResponseDto getUserInfo(String accessToken) {
         KakaoUserInfoResponseDto userInfo = WebClient.create(KAPI_USER_URL)
                 .get()
-                .uri(uriBuilder -> uriBuilder
-                        .path("/v2/user/me")
-                        .build())
+                .uri("/v2/user/me")
                 .header(HttpHeaders.AUTHORIZATION, "Bearer " + accessToken)
-                .header(HttpHeaders.CONTENT_TYPE, MediaType.APPLICATION_FORM_URLENCODED_VALUE)
                 .retrieve()
                 .onStatus(HttpStatusCode::is4xxClientError,
                         res -> Mono.error(new RuntimeException("잘못된 요청입니다")))
@@ -102,6 +95,4 @@ public class KakaoService {
 
         return userInfo;
     }
-
-
 }

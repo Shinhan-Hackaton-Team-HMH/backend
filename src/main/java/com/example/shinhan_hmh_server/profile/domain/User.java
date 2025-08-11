@@ -1,5 +1,6 @@
 package com.example.shinhan_hmh_server.profile.domain;
 
+import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
@@ -15,10 +16,13 @@ import lombok.*;
 public class User {
 
     @Id
+    @Column(name = "user_id")            // ✅ 명시
     private String userId;
 
-    private String profile_nickname;
+    @Column(name = "profile_nickname")   // 이미 명시됨
+    private String profileNickname;
 
+    @Column(name = "profile_image")      // ✅ 명시 권장
     private String profileImage;
 
 }
