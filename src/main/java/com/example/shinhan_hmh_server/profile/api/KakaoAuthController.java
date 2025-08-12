@@ -2,6 +2,7 @@ package com.example.shinhan_hmh_server.profile.api;
 
 import com.example.shinhan_hmh_server.profile.domain.User;
 import com.example.shinhan_hmh_server.profile.dto.KakaoUserInfoResponseDto;
+import com.example.shinhan_hmh_server.profile.dto.TestResponse;
 import com.example.shinhan_hmh_server.profile.service.KakaoService;
 import com.example.shinhan_hmh_server.profile.service.UserService;
 import lombok.RequiredArgsConstructor;
@@ -24,19 +25,24 @@ public class KakaoAuthController {
     private final KakaoService kakaoService;
 
     @GetMapping
-    public String test(){
-        return "호출성공";
+    public TestResponse test() {
+        log.info("프론트엔드 테스트 api 접속");
+        return new TestResponse("호출성공");
     }
 
-    @GetMapping("/callback")
-    public ResponseEntity<String> kakaoCallback(@RequestParam String code) {
-        //System.out.println("카카오에서 받은 code = " + code);
-        return ResponseEntity.ok("카카오에서 받은 code = " + code);
-    }
+//    @GetMapping("/callback/kakao")
+//    public ResponseEntity<?> handleDirectCallback(@RequestParam("code") String code) throws IOException {
+//        log.info("카카오 서버로부터 GET 요청으로 인가 코드 수신");
+//        String accessToken = kakaoService.getAccessTokenFromKakao(code);
+//        KakaoUserInfoResponseDto userInfo = kakaoService.getUserInfo(accessToken);
+//        User user = userService.saveOrLogin(userInfo);
+//        return ResponseEntity.ok("로그인 성공 = " + user.getUserId());
+//    }
 
     // 인가 코드를 이용해 토큰을 받고, 해당 토큰으로 사용자 정보를 이용하여 서비스에 회원가입
     @GetMapping("/callback/kakao")
-    public ResponseEntity<String> callback(@RequestParam("code") String code) throws IOException {
+    public ResponseEntity<?> handleDirectCallback(@RequestParam("code") String code) throws IOException  {
+        log.info("/callback/kakao 접속");
 
         // 1. 인가 코드로 액세스 토큰 발급
         String accessToken = kakaoService.getAccessTokenFromKakao(code);

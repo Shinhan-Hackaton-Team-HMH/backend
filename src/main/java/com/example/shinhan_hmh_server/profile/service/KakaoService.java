@@ -2,6 +2,8 @@ package com.example.shinhan_hmh_server.profile.service;
 
 import com.example.shinhan_hmh_server.profile.dto.KakaoTokenResponseDto;
 import com.example.shinhan_hmh_server.profile.dto.KakaoUserInfoResponseDto;
+import com.fasterxml.jackson.databind.DeserializationFeature;
+import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
@@ -63,13 +65,17 @@ public class KakaoService {
                     .bodyToMono(String.class)
                     .block();
 
-            log.info("Kakao access_token 응답 원문: {}", kakaoResponse);
+            ObjectMapper om = new ObjectMapper()
+                    .configure(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES, false);
 
-            ObjectMapper objectMapper = new ObjectMapper();
-            KakaoTokenResponseDto response = objectMapper.readValue(kakaoResponse, KakaoTokenResponseDto.class);
-
-            log.info("[카카오] access_token: {}", response.getAccessToken());
-            return response.getAccessToken();
+            JsonNode root = om.readTree(kakaoResponse);
+            String accessToken = root.path("access_token").asText(null);
+            if (accessToken == null) {
+                log.error("[PARSE] access_token 없음: {}", kakaoResponse);
+                throw new RuntimeException("토큰 파싱 실패");
+            }
+            log.info("[카카오] access_token: {}", accessToken);
+            return accessToken;
 
         } catch (Exception e) {
             log.error("access_token 발급 중 예외 발생: {}", e.getMessage(), e);
