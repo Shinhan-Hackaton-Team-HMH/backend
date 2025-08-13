@@ -16,13 +16,13 @@ import lombok.*;
 public class User {
 
     @Id
-    @Column(name = "user_id")            // ✅ 명시
+    @Column(name = "user_id")
     private String userId;
 
-    @Column(name = "profile_nickname")   // 이미 명시됨
+    @Column(name = "profile_nickname")
     private String profileNickname;
 
-    @Column(name = "profile_image")      // ✅ 명시 권장
+    @Column(name = "profile_image")
     private String profileImage;
 
 }

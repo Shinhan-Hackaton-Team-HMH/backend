@@ -27,12 +27,5 @@ public class KakaoUserInfoResponseDto {
         @JsonProperty("profile_image")
         private String profileImage;
     }
-//    @Getter
-//    @NoArgsConstructor
-//    @JsonIgnoreProperties(ignoreUnknown = true)
-//    public class Partner {
-//        @JsonProperty("uuid")
-//        public String uuid;
-//    }
 
 }

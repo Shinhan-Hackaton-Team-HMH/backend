@@ -1,9 +1,7 @@
 package com.example.shinhan_hmh_server.profile.service;
 
+import com.example.shinhan_hmh_server.profile.dto.KakaoTokenResponseDto;
 import com.example.shinhan_hmh_server.profile.dto.KakaoUserInfoResponseDto;
-import com.fasterxml.jackson.databind.DeserializationFeature;
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
 import io.netty.channel.ChannelOption;
 import io.netty.handler.timeout.ReadTimeoutHandler;
 import io.netty.handler.timeout.WriteTimeoutHandler;
@@ -14,8 +12,6 @@ import org.springframework.http.HttpStatusCode;
 import org.springframework.http.MediaType;
 import org.springframework.http.client.reactive.ReactorClientHttpConnector;
 import org.springframework.stereotype.Service;
-import org.springframework.util.LinkedMultiValueMap;
-import org.springframework.util.MultiValueMap;
 import org.springframework.web.reactive.function.BodyInserters;
 import org.springframework.web.reactive.function.client.WebClient;
 import reactor.core.publisher.Mono;
@@ -29,8 +25,9 @@ public class KakaoService {
 
     private final String clientId;
     private final String redirectUri;
-    private final WebClient kauthClient; // 토큰
-    private final WebClient kapiClient;  // 유저정보
+
+    private final WebClient kauthClient;
+    private final WebClient kapiClient;
 
     public KakaoService(
             @Value("${kakao.client_id}") String clientId,
@@ -41,10 +38,10 @@ public class KakaoService {
 
         HttpClient httpClient = HttpClient.create()
                 .option(ChannelOption.CONNECT_TIMEOUT_MILLIS, 5000)
-                .responseTimeout(Duration.ofSeconds(10))
+                .responseTimeout(Duration.ofSeconds(60))
                 .doOnConnected(conn -> conn
-                        .addHandlerLast(new ReadTimeoutHandler(10))
-                        .addHandlerLast(new WriteTimeoutHandler(10)));
+                        .addHandlerLast(new ReadTimeoutHandler(60))
+                        .addHandlerLast(new WriteTimeoutHandler(60)));
 
         ReactorClientHttpConnector connector = new ReactorClientHttpConnector(httpClient);
 
@@ -62,77 +59,62 @@ public class KakaoService {
     }
 
     public String getAccessTokenFromKakao(String code) {
-        MultiValueMap<String, String> form = new LinkedMultiValueMap<>();
-        form.add("grant_type", "authorization_code");
-        form.add("client_id", clientId);
-        form.add("redirect_uri", redirectUri);
-        form.add("code", code);
+        KakaoTokenResponseDto token = kauthClient.post()
+                .uri("/oauth/token")
+                .contentType(MediaType.APPLICATION_FORM_URLENCODED)
+                .body(BodyInserters.fromFormData("grant_type", "authorization_code")
+                                .with("client_id", clientId)
+                                .with("redirect_uri", redirectUri)
+                                .with("code", code)
+                )
+                .retrieve()
+                .onStatus(HttpStatusCode::isError, res ->
+                        res.bodyToMono(String.class).flatMap(body -> {
+                            log.error("[TOKEN ERR] status={}, body={}", res.statusCode(), body);
+                            return Mono.error(new RuntimeException("Kakao Token Error: " + body));
+                        })
+                )
+                .bodyToMono(KakaoTokenResponseDto.class)
+                .timeout(Duration.ofSeconds(60))
+                .block();
 
-        log.info("[TOKEN REQ] redirect_uri={}, code={}", redirectUri, code);
-
-        String kakaoResponse;
-        try {
-            kakaoResponse = kauthClient.post()
-                    .uri("/oauth/token")
-                    .contentType(MediaType.APPLICATION_FORM_URLENCODED)
-                    .body(BodyInserters.fromFormData(form))
-                    .retrieve()
-                    .onStatus(HttpStatusCode::isError, res ->
-                            res.bodyToMono(String.class).flatMap(body -> {
-                                log.error("[TOKEN ERR] status={}, body={}", res.statusCode(), body);
-                                return Mono.error(new RuntimeException("Kakao Token Error: " + body));
-                            })
-                    )
-                    .bodyToMono(String.class)
-                    .timeout(Duration.ofSeconds(12))
-                    .doOnError(e -> log.error("[TOKEN EXC] {}", e.toString(), e))
-                    .block(Duration.ofSeconds(15));
-        } catch (Exception e) {
-            log.error("[TOKEN CALL FAILED] {}", e.toString(), e);
-            throw new RuntimeException("카카오 토큰 요청 실패", e);
+        if (token == null || token.getAccessToken() == null) {
+            throw new RuntimeException("토큰 파싱 실패: " + token);
         }
 
-        try {
-            ObjectMapper om = new ObjectMapper()
-                    .configure(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES, false);
-            JsonNode root = om.readTree(kakaoResponse);
-            String accessToken = root.path("access_token").asText(null);
-            if (accessToken == null) {
-                log.error("[PARSE] access_token 없음: {}", kakaoResponse);
-                throw new RuntimeException("토큰 파싱 실패");
-            }
-            log.info("[TOKEN OK] access_token={}", accessToken);
-            return accessToken;
-        } catch (Exception e) {
-            log.error("[TOKEN PARSE ERR] {}", e.getMessage(), e);
-            throw new RuntimeException("카카오 access_token 발급/파싱 실패", e);
-        }
+        log.info("[TOKEN OK] access_token={}", token.getAccessToken());
+        log.info("[TOKEN INFO] refresh_token={}, id_token={}, scope={}, expires_in={}",
+                token.getRefreshToken(), token.getIdToken(), token.getScope(), token.getExpiresIn());
+
+        return token.getAccessToken();
     }
 
     public KakaoUserInfoResponseDto getUserInfo(String accessToken) {
-        log.info("getUserInfo 진입 = {}", accessToken);
+        KakaoUserInfoResponseDto userInfo = kapiClient.get()
+                .uri("/v2/user/me")
+                .header(HttpHeaders.AUTHORIZATION, "Bearer " + accessToken)
+                .retrieve()
+                .onStatus(HttpStatusCode::isError, res ->
+                        res.bodyToMono(String.class).flatMap(body -> {
+                            log.error("[USER ERR] status={}, body={}", res.statusCode(), body);
+                            return Mono.error(new RuntimeException("Kakao UserInfo Error: " + body));
+                        })
+                )
+                .bodyToMono(KakaoUserInfoResponseDto.class)
+                .timeout(Duration.ofSeconds(60))
+                .block();
 
-        try {
-            KakaoUserInfoResponseDto userInfo = kapiClient.get()
-                    .uri("/v2/user/me")
-                    .header(HttpHeaders.AUTHORIZATION, "Bearer " + accessToken)
-                    .retrieve()
-                    .onStatus(HttpStatusCode::isError, res ->
-                            res.bodyToMono(String.class).flatMap(body -> {
-                                log.error("[USER ERR] status={}, body={}", res.statusCode(), body);
-                                return Mono.error(new RuntimeException("Kakao UserInfo Error: " + body));
-                            })
-                    )
-                    .bodyToMono(KakaoUserInfoResponseDto.class)
-                    .timeout(Duration.ofSeconds(15)) // 전체 작업에 대한 타임아웃
-                    .block();
+        if (userInfo == null) throw new RuntimeException("사용자 정보 응답이 null");
 
-            log.info("[USER OK] id={}", userInfo.getUserId());
-            return userInfo;
+        Long id = userInfo.getUserId();
+        String nickname = (userInfo.getProperties() != null)
+                ? userInfo.getProperties().getNickname()
+                : null;
+        String profile = (userInfo.getProperties() != null)
+                ? userInfo.getProperties().getProfileImage()
+                : null;
 
-        } catch (Exception e) {
-            log.error("[USER CALL FAILED] {}", e.toString(), e);
-            throw new RuntimeException("카카오 사용자 정보 요청 실패", e);
-        }
+        log.info("[USER OK] id={}, nickname={}, profileImage={}", id, nickname, profile);
+        return userInfo;
     }
 }
