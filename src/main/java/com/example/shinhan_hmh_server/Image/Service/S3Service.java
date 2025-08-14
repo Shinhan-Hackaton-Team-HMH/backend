@@ -40,8 +40,6 @@ public class S3Service {
                     RequestBody.fromBytes(file.getBytes())
             );
 
-//            return "https://shinhan-hmh-files.s3.ap-northeast-2.amazonaws.com/" + fileName;
-
             // 업로드된 파일의 URL을 SDK로 생성
             GetUrlRequest getUrlRequest = GetUrlRequest.builder()
                     .bucket("shinhan-hmh-files")
