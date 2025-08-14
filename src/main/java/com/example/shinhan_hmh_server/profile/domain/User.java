@@ -22,7 +22,7 @@ public class User {
     @Column(name = "profile_nickname")
     private String profileNickname;
 
-    @Column(name = "profile_image")
+    @Column(name = "profile_image", length = 1024)
     private String profileImage;
 
 }

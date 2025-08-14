@@ -35,6 +35,7 @@ public class KakaoAuthController {
     @GetMapping("/callback/kakao")
     public ResponseEntity<?> handleDirectCallback(@RequestParam("code") String code) throws IOException  {
         log.info("/callback/kakao 접속");
+        log.info("code={}", code);
 
         // 1. 인가 코드로 액세스 토큰 발급
         String accessToken = kakaoService.getAccessTokenFromKakao(code);
