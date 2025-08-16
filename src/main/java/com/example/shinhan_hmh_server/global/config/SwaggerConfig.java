@@ -1,4 +1,4 @@
-package com.example.shinhan_hmh_server.config;
+package com.example.shinhan_hmh_server.global.config;
 
 import io.swagger.v3.oas.models.Components;
 import io.swagger.v3.oas.models.OpenAPI;

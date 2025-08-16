@@ -19,35 +19,34 @@ public class UserService {
     public User saveOrLogin(KakaoUserInfoResponseDto userInfo) {
         log.info("[saveOrLogin 접속] - userInfo: {}", userInfo);
 
-        String kakaoId = String.valueOf(userInfo.getUserId());
+        Long kakaoId = userInfo.getUserId();
 
-
-        var props = userInfo.getProperties();
-        String nickname = (props != null && props.getNickname() != null && !props.getNickname().isBlank())
-                ? props.getNickname()
-                : "카카오유저";
-        String profileImage = (props != null && props.getProfileImage() != null && !props.getProfileImage().isBlank())
-                ? props.getProfileImage()
+        String nickname = (userInfo.getProperties() != null)
+                ? userInfo.getProperties().getNickname()
                 : null;
 
-        log.info("[saveOrLogin] 추출된 정보 - kakaoId: {}, nickname: {}, profileImage: {}", kakaoId, nickname, profileImage);
+        log.info("[saveOrLogin] 추출된 정보 - kakaoId: {}, nickname: {}", kakaoId, nickname);
+        log.info("[saveOrLogin] 추출된 정보 - return 들어감");
 
         // DB 조회
-        return userRepository.findByUserId(kakaoId)
-                .map(user -> {
-                    log.info("[saveOrLogin] 기존 사용자 발견 - {}", user.getUserId());
-                    return user;
+        return userRepository.findById(kakaoId)
+                .map(u -> {
+                    if (!nickname.equals(u.getProfileNickname())) {
+                        u.setProfileNickname(nickname);
+                        log.info("[saveOrLogin] 기존 사용자 업데이트 - {}", u.getUserId());
+                    } else {
+                        log.info("[saveOrLogin] 기존 사용자 - 변경 없음 - {}", u.getUserId());
+                    }
+                    return u;
                 })
                 .orElseGet(() -> {
-                    log.info("[saveOrLogin] 신규 사용자, 저장 시도");
                     User saved = userRepository.save(
                             User.builder()
                                     .userId(kakaoId)
                                     .profileNickname(nickname)
-                                    .profileImage(profileImage)
                                     .build()
                     );
-                    log.info("[saveOrLogin] 저장 완료 - {}", saved.getUserId());
+                    log.info("[saveOrLogin] 신규 사용자 저장 - {}", saved.getUserId());
                     return saved;
                 });
     }

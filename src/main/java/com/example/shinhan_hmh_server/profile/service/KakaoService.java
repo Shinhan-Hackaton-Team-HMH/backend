@@ -110,11 +110,8 @@ public class KakaoService {
         String nickname = (userInfo.getProperties() != null)
                 ? userInfo.getProperties().getNickname()
                 : null;
-        String profile = (userInfo.getProperties() != null)
-                ? userInfo.getProperties().getProfileImage()
-                : null;
 
-        log.info("[USER OK] id={}, nickname={}, profileImage={}", id, nickname, profile);
+        log.info("[USER OK] id={}, nickname={}", id, nickname);
         return userInfo;
     }
 }

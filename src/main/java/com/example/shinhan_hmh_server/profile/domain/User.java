@@ -17,12 +17,9 @@ public class User {
 
     @Id
     @Column(name = "user_id")
-    private String userId;
+    private Long userId;
 
     @Column(name = "profile_nickname")
     private String profileNickname;
-
-    @Column(name = "profile_image", length = 1024)
-    private String profileImage;
-
 }
+

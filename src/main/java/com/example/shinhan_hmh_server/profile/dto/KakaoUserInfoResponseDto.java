@@ -24,8 +24,6 @@ public class KakaoUserInfoResponseDto {
         @JsonProperty("nickname")
         private String nickname;
 
-        @JsonProperty("profile_image")
-        private String profileImage;
     }
 
 }
