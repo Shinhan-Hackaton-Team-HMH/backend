@@ -35,7 +35,6 @@ public class KakaoAuthController {
         return ResponseEntity.ok(apiResponse);
     }
 
-
     @GetMapping("/callback")
     public void test(@RequestParam("code") String code) {
         log.info("code={}", code);
