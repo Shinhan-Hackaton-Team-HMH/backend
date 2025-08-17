@@ -1,4 +1,4 @@
-package com.example.shinhan_hmh_server.config;
+package com.example.shinhan_hmh_server.global.config;
 
 import org.springframework.beans.factory.annotation.Value;
 
