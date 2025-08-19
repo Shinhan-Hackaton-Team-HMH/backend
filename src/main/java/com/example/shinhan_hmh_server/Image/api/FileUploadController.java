@@ -2,6 +2,7 @@ package com.example.shinhan_hmh_server.Image.api;
 
 import com.example.shinhan_hmh_server.Image.Service.OCRService;
 import com.example.shinhan_hmh_server.Image.dto.BusinessResponseDto;
+import com.example.shinhan_hmh_server.Image.dto.BusinessUpdateRequestDto;
 import com.example.shinhan_hmh_server.global.ApiResponse;
 import com.example.shinhan_hmh_server.global.util.IdObfuscator;
 import lombok.RequiredArgsConstructor;
@@ -40,6 +41,22 @@ public class FileUploadController {
             log.error("GCS 업로드 실패", e);
             ApiResponse<BusinessResponseDto> errorResponse = new ApiResponse<>("업로드 실패", null);
             return ResponseEntity.internalServerError().body(errorResponse);
+        }
+    }
+
+    // 사업자 등록증 재확인절차
+    @PatchMapping("/businesses/{businessId}")
+    public ResponseEntity<ApiResponse<Void>> updateBusiness( @PathVariable Long businessId, @RequestParam("userId") String userId,  @RequestBody BusinessUpdateRequestDto request) {
+        try {
+
+            long decodedUserId = idObfuscator.decode(userId);
+
+            ocrService.updateBusiness(decodedUserId, businessId, request);
+
+            return ResponseEntity.ok(new ApiResponse<>("저장 성공", null));
+        } catch (Exception e) {
+            log.error("사업자 등록증 업데이트 실패", e);
+            return ResponseEntity.internalServerError().body(new ApiResponse<>("저장 실패", null));
         }
     }
 

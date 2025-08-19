@@ -2,6 +2,7 @@ package com.example.shinhan_hmh_server.Image.Service;
 
 import com.example.shinhan_hmh_server.Image.domain.BusinessEntity;
 import com.example.shinhan_hmh_server.Image.dto.BusinessResponseDto;
+import com.example.shinhan_hmh_server.Image.dto.BusinessUpdateRequestDto;
 import com.example.shinhan_hmh_server.Image.repository.BusinessRepository;
 import com.example.shinhan_hmh_server.profile.domain.User;
 import com.example.shinhan_hmh_server.profile.repository.UserRepository;
@@ -161,6 +162,7 @@ public class OCRService {
         businessRepository.save(entity);
 
         return new BusinessResponseDto(
+                entity.getBizId(),
                 bizNumber,
                 bizName,
                 ownerName,
@@ -178,6 +180,14 @@ public class OCRService {
                 .replaceAll("법\\s*인\\s*명", "법인명")
                 .replaceAll("(?m)^호\\s*:", "상호:")
                 .replaceAll("(?m)^명\\s*:", "성명:");
+    }
+
+    @Transactional
+    public void updateBusiness(Long userId, Long businessId, BusinessUpdateRequestDto req) {
+        BusinessEntity entity = businessRepository.findByBizIdAndUserUserId(businessId, userId)
+                .orElseThrow(() -> new IllegalArgumentException("해당 유저의 사업체를 찾을 수 없습니다."));
+
+        entity.updateFrom(req);
     }
 
 }
