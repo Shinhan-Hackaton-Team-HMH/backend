@@ -1,9 +1,6 @@
 package com.example.shinhan_hmh_server.profile.domain;
 
-import jakarta.persistence.Column;
-import jakarta.persistence.Entity;
-import jakarta.persistence.Id;
-import jakarta.persistence.Table;
+import jakarta.persistence.*;
 import lombok.*;
 
 @Entity
@@ -17,9 +14,13 @@ public class User {
 
     @Id
     @Column(name = "user_id")
-    private Long userId;
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long userId; // 테이블 기본 id
+
+    @Column(name = "kakao_id")
+    private Long kakaoId; // 카카오 id
 
     @Column(name = "profile_nickname")
-    private String profileNickname;
+    private String profileNickname; // kakao 닉네임
 }
 

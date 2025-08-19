@@ -42,7 +42,7 @@ public class UserService {
                 .orElseGet(() -> {
                     User saved = userRepository.save(
                             User.builder()
-                                    .userId(kakaoId)
+                                    .kakaoId(kakaoId)
                                     .profileNickname(nickname)
                                     .build()
                     );

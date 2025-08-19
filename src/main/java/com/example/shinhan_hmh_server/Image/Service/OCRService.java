@@ -1,5 +1,10 @@
 package com.example.shinhan_hmh_server.Image.Service;
 
+import com.example.shinhan_hmh_server.Image.domain.BusinessEntity;
+import com.example.shinhan_hmh_server.Image.dto.BusinessResponseDto;
+import com.example.shinhan_hmh_server.Image.repository.BusinessRepository;
+import com.example.shinhan_hmh_server.profile.domain.User;
+import com.example.shinhan_hmh_server.profile.repository.UserRepository;
 import com.google.auth.oauth2.ServiceAccountCredentials;
 import com.google.cloud.storage.BlobId;
 import com.google.cloud.storage.BlobInfo;
@@ -7,11 +12,12 @@ import com.google.cloud.storage.Storage;
 import com.google.cloud.storage.StorageOptions;
 import com.google.cloud.vision.v1.*;
 import com.google.protobuf.ByteString;
+import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
-import com.google.cloud.storage.Acl;
 
 import java.io.ByteArrayInputStream;
 import java.io.InputStream;
@@ -23,6 +29,7 @@ import java.util.concurrent.TimeUnit;
 
 @Slf4j
 @Service
+@RequiredArgsConstructor
 public class OCRService {
 
     @Value("${gcp.storage.bucket-name}")
@@ -34,7 +41,11 @@ public class OCRService {
     @Value("${gcp.credentials.base64}")
     private String gcpKeyBase64;
 
-    public String uploadFile(MultipartFile file) throws Exception {
+    private final UserRepository userRepository;
+
+    private final BusinessRepository businessRepository;
+
+    public String uploadFile(MultipartFile file, Long userId) throws Exception {
         String originalFilename = file.getOriginalFilename();
         String safeFilename = sanitize(originalFilename);
         String fileName = UUID.randomUUID() + "-" + safeFilename;
@@ -60,6 +71,15 @@ public class OCRService {
                 7, TimeUnit.DAYS,
                 Storage.SignUrlOption.withV4Signature()
         );
+
+        User user = userRepository.findById(userId)
+                .orElseThrow(() -> new IllegalArgumentException("User not found"));
+
+        BusinessEntity business = new BusinessEntity();
+        business.setUser(user);
+        business.setBiz_url(signedUrl.toString());
+
+        businessRepository.save(business);
 
         return signedUrl.toString();
     }
@@ -106,6 +126,46 @@ public class OCRService {
         if (original == null) return "file";
         return original.replaceAll("[^a-zA-Z0-9._-]", "_"); // 한글/특수문자 → _
     }
+
+    // 사업자 등록증 정보들 DB에 저장하고 반환하기
+    @Transactional
+    public BusinessResponseDto processAndSave(Long userId, String imageUrl) throws Exception {
+        // 1. OCR 실행
+        String text = extractTextFromImageUrl(imageUrl);
+
+        // 2. 사용자 조회
+        User user = userRepository.findById(userId)
+                .orElseThrow(() -> new IllegalArgumentException("User not found"));
+
+        // 3. OCR 파싱
+        String bizNumber  = BizParser.parseBizNumber(text);
+        String bizName    = BizParser.parseBizName(text);
+        String address    = BizParser.parseAddress(text);
+        String bizType    = BizParser.parseBizType(text);
+        String bizSubtype = BizParser.parseBizSubtype(text);
+
+        // 4. BusinessEntity 저장
+        BusinessEntity entity = new BusinessEntity();
+        entity.setUser(user);
+        entity.setBiz_url(imageUrl);
+        entity.setBiz_number(bizNumber);
+        entity.setBiz_name(bizName);
+        entity.setAddress(address);
+        entity.setBiz_type(bizType);
+        entity.setBiz_subtype(bizSubtype);
+
+        businessRepository.save(entity);
+
+        // 5. DTO 변환 후 반환
+        return new BusinessResponseDto(
+                bizNumber,
+                bizName,
+                address,
+                bizType,
+                bizSubtype
+        );
+    }
+
 
 }
 
