@@ -3,11 +3,12 @@ package com.example.shinhan_hmh_server.Image.dto;
 import lombok.*;
 
 @Data
-@Getter
-@Setter
 @NoArgsConstructor
 @AllArgsConstructor
 public class BusinessResponseDto {
+
+    private Long biz_id;
+
     private String biz_number; //사업자 등록번호
 
     private String biz_name; // 사업자명

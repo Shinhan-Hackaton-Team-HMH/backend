@@ -1,6 +1,7 @@
 package com.example.shinhan_hmh_server.Image.domain;
 
 
+import com.example.shinhan_hmh_server.Image.dto.BusinessUpdateRequestDto;
 import com.example.shinhan_hmh_server.profile.domain.User;
 import jakarta.persistence.*;
 import lombok.Getter;
@@ -14,7 +15,8 @@ public class BusinessEntity {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Long id;        // 테이블 Id
+    @Column(name = "biz_id")
+    private Long bizId;
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "user_id")
@@ -35,5 +37,13 @@ public class BusinessEntity {
 
     private String biz_subtype; // 업종 소분류
 
+    public void updateFrom(BusinessUpdateRequestDto req) {
+        this.biz_number = req.getBiz_number();
+        this.biz_name = req.getBiz_name();
+        this.owner_name = req.getOwner_name();
+        this.address = req.getAddress();
+        this.biz_type = req.getBiz_type();
+        this.biz_subtype = req.getBiz_subtype();
+    }
 
 }
