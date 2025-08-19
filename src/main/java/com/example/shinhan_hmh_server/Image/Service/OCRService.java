@@ -11,14 +11,15 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
+import com.google.cloud.storage.Acl;
 
 import java.io.ByteArrayInputStream;
 import java.io.InputStream;
 import java.net.URL;
-import java.util.ArrayList;
 import java.util.Base64;
 import java.util.List;
 import java.util.UUID;
+import java.util.concurrent.TimeUnit;
 
 @Slf4j
 @Service
@@ -34,7 +35,9 @@ public class OCRService {
     private String gcpKeyBase64;
 
     public String uploadFile(MultipartFile file) throws Exception {
-        String fileName = UUID.randomUUID() + "-" + file.getOriginalFilename();
+        String originalFilename = file.getOriginalFilename();
+        String safeFilename = sanitize(originalFilename);
+        String fileName = UUID.randomUUID() + "-" + safeFilename;
 
         byte[] decodedKey = Base64.getDecoder().decode(gcpKeyBase64);
         ByteArrayInputStream credentialsStream = new ByteArrayInputStream(decodedKey);
@@ -52,13 +55,13 @@ public class OCRService {
 
         storage.create(blobInfo, file.getBytes());
 
-        URL imageUrl = new URL("https://storage.googleapis.com/" + bucketName + "/" + fileName);
-        return imageUrl.toString();
-    }
+        URL signedUrl = storage.signUrl(
+                blobInfo,
+                7, TimeUnit.DAYS,
+                Storage.SignUrlOption.withV4Signature()
+        );
 
-    private String sanitize(String original) {
-        if (original == null) return "file";
-        return original.replaceAll("[^a-zA-Z0-9._-]", "_");
+        return signedUrl.toString();
     }
 
     public String extractTextFromImageUrl(String imageUrl) throws Exception {
@@ -98,36 +101,12 @@ public class OCRService {
         }
     }
 
+    // 파일 이름에 한글 있는 경우
+    private String sanitize(String original) {
+        if (original == null) return "file";
+        return original.replaceAll("[^a-zA-Z0-9._-]", "_"); // 한글/특수문자 → _
+    }
 
-//    public String extractTextFromImageUrl(String imageUrl) throws Exception {
-//        URL url = new URL(imageUrl);
-//        ByteString imgBytes;
-//        try (InputStream in = url.openStream()) {
-//            imgBytes = ByteString.readFrom(in);
-//        }
-//
-//        Image img = Image.newBuilder().setContent(imgBytes).build();
-//        Feature feat = Feature.newBuilder().setType(Feature.Type.TEXT_DETECTION).build();
-//        AnnotateImageRequest request = AnnotateImageRequest.newBuilder()
-//                .addFeatures(feat)
-//                .setImage(img)
-//                .build();
-//        List<AnnotateImageRequest> requests = new ArrayList<>();
-//        requests.add(request);
-//
-//        try (ImageAnnotatorClient client = ImageAnnotatorClient.create()) {
-//            BatchAnnotateImagesResponse response = client.batchAnnotateImages(requests);
-//            StringBuilder stringBuilder = new StringBuilder();
-//            for (AnnotateImageResponse res : response.getResponsesList()) {
-//                if (res.hasError()) {
-//                    System.out.printf("Error: %s\n", res.getError().getMessage());
-//                    return "Error detected";
-//                }
-//                stringBuilder.append(res.getFullTextAnnotation().getText());
-//            }
-//            return stringBuilder.toString();
-//        }
-//    }
 }
 
 
