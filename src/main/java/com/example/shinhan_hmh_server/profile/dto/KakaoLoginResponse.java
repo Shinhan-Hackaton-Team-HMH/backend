@@ -6,5 +6,5 @@ import lombok.Getter;
 @Getter
 @AllArgsConstructor
 public class KakaoLoginResponse {
-    private Long userId;
+    private String userId;
 }

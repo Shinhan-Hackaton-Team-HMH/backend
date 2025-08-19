@@ -1,6 +1,7 @@
 package com.example.shinhan_hmh_server.profile.api;
 
 import com.example.shinhan_hmh_server.global.ApiResponse;
+import com.example.shinhan_hmh_server.global.util.IdObfuscator;
 import com.example.shinhan_hmh_server.profile.domain.User;
 import com.example.shinhan_hmh_server.profile.dto.KakaoLoginResponse;
 import com.example.shinhan_hmh_server.profile.dto.KakaoUserInfoResponseDto;
@@ -25,6 +26,7 @@ public class KakaoAuthController {
 
     private final UserService userService;
     private final KakaoService kakaoService;
+    private final IdObfuscator idObfuscator;
 
     // 프론트엔드 기본 호출 테스트
     @GetMapping
@@ -45,19 +47,21 @@ public class KakaoAuthController {
     public ResponseEntity<KakaoLoginResponse> handleDirectCallback(@RequestParam("code") String code) throws IOException  {
         log.info("/callback/kakao 접속");
 
-        // 1. 인가 코드로 액세스 토큰 발급
+        // 인가 코드로 액세스 토큰 발급
         String accessToken = kakaoService.getAccessTokenFromKakao(code);
         log.info("엑세스 토큰 발급");
 
-        // 2. 액세스 토큰으로 사용자 정보 조회
+        // 액세스 토큰으로 사용자 정보 조회
         KakaoUserInfoResponseDto userInfo = kakaoService.getUserInfo(accessToken);
         log.info("엑세스 토큰으로 사용자 정보 조회 성공");
 
-        // 3. 사용자 정보 DB에 저장 or 로그인 처리
+        // 사용자 정보 DB에 저장 or 로그인 처리
         User user = userService.saveOrLogin(userInfo);
         log.info("사용자 정보 DB 저장");
 
-        return ResponseEntity.ok(new KakaoLoginResponse(user.getUserId()));
+        // user_id 암호화
+        String publicId = idObfuscator.encode(user.getUserId());
+        return ResponseEntity.ok(new KakaoLoginResponse(publicId));
     }
 
 }
