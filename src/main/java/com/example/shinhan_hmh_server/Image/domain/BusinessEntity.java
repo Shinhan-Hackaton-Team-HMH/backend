@@ -20,11 +20,14 @@ public class BusinessEntity {
     @JoinColumn(name = "user_id")
     private User user;
 
+    @Column(length = 1024)
     private String biz_url; // 사업자 등록증 url
 
     private String biz_number; //사업자 등록번호
 
     private String biz_name; // 사업자명
+
+    private String owner_name; // 대표자명
 
     private String address; // 사업장 주소
 

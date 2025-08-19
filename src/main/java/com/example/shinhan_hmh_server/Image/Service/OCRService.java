@@ -124,50 +124,60 @@ public class OCRService {
     // 파일 이름에 한글 있는 경우
     private String sanitize(String original) {
         if (original == null) return "file";
-        return original.replaceAll("[^a-zA-Z0-9._-]", "_"); // 한글/특수문자 → _
+        return original.replaceAll("[^a-zA-Z0-9._-]", "_"); //
     }
 
-    // 사업자 등록증 정보들 DB에 저장하고 반환하기
+
     @Transactional
     public BusinessResponseDto processAndSave(Long userId, String imageUrl) throws Exception {
-        // 1. OCR 실행
+
         String text = extractTextFromImageUrl(imageUrl);
 
-        // 2. 사용자 조회
+        // text 전처리
+        text = preprocessText(text);
+
         User user = userRepository.findById(userId)
                 .orElseThrow(() -> new IllegalArgumentException("User not found"));
 
-        // 3. OCR 파싱
-        String bizNumber  = BizParser.parseBizNumber(text);
-        String bizName    = BizParser.parseBizName(text);
-        String address    = BizParser.parseAddress(text);
-        String bizType    = BizParser.parseBizType(text);
+        // OCR 파싱
+        String bizNumber = BizParser.parseBizNumber(text);
+        String bizName = BizParser.parseBizName(text);
+        String ownerName = BizParser.parseOwnerName(text);
+        String address = BizParser.parseAddress(text);
+        String bizType = BizParser.parseBizType(text);
         String bizSubtype = BizParser.parseBizSubtype(text);
 
-        // 4. BusinessEntity 저장
-        BusinessEntity entity = new BusinessEntity();
-        entity.setUser(user);
-        entity.setBiz_url(imageUrl);
+        BusinessEntity entity = businessRepository.findByUser(user)
+                .orElseThrow(() -> new IllegalArgumentException("BusinessEntity not found"));
+
+        // DB 저장
         entity.setBiz_number(bizNumber);
         entity.setBiz_name(bizName);
+        entity.setOwner_name(ownerName);
         entity.setAddress(address);
         entity.setBiz_type(bizType);
         entity.setBiz_subtype(bizSubtype);
 
         businessRepository.save(entity);
 
-        // 5. DTO 변환 후 반환
         return new BusinessResponseDto(
                 bizNumber,
                 bizName,
+                ownerName,
                 address,
                 bizType,
                 bizSubtype
         );
     }
 
+    private static String preprocessText(String text) {
+        return text
+                .replaceAll("상\\s*호", "상호")
+                .replaceAll("성\\s*명", "성명")
+                .replaceAll("대\\s*표\\s*자", "대표자")
+                .replaceAll("법\\s*인\\s*명", "법인명")
+                .replaceAll("(?m)^호\\s*:", "상호:")
+                .replaceAll("(?m)^명\\s*:", "성명:");
+    }
 
 }
-
-
-

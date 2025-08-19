@@ -12,6 +12,8 @@ public class BusinessResponseDto {
 
     private String biz_name; // 사업자명
 
+    private String owner_name;  // 대표자명
+
     private String address; // 사업장 주소
 
     private String biz_type; // 업종 대분류

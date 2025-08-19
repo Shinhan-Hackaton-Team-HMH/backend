@@ -29,7 +29,6 @@ public class ImageController {
 
         List<ImageDto> imageDtos = new ArrayList<>();
 
-
         for (MultipartFile file : files) {
             // 1. S3에 업로드 후 URL 받기
             String imageUrl = s3Service.uploadFile(file);
