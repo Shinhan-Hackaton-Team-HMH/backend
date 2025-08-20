@@ -20,10 +20,19 @@ public class TemplateImageEntity{
     private User user;
 
     @Column(name = "video_template", nullable = false)
-    private Long VideoTemplate; // 영상 템플릿 번호
+    private Long videoTemplate; // 영상 템플릿 번호
 
     @Column(name = "image_template", nullable = false)
-    private Long ImageTemplate; // 템플릿에서의 이미지 순서
+    private Long imageTemplate; // 템플릿에서의 이미지 순서
+
+    @Column(name = "text1")
+    private String text1;
+
+    @Column(name = "text2")
+    private String text2;
+
+    @Column(name = "text3")
+    private String text3;
 
     @Column(length = 1024)
     private String url;

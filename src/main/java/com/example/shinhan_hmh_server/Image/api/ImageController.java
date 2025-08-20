@@ -1,7 +1,9 @@
 package com.example.shinhan_hmh_server.Image.api;
 
 import com.example.shinhan_hmh_server.Image.Service.S3Service;
-import com.example.shinhan_hmh_server.Image.dto.ImageDto;
+import com.example.shinhan_hmh_server.Image.dto.ImageRequestDto;
+import com.example.shinhan_hmh_server.Image.dto.ImageResponseDto;
+import com.example.shinhan_hmh_server.global.ApiResponse;
 import com.example.shinhan_hmh_server.global.util.IdObfuscator;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
@@ -24,11 +26,22 @@ public class ImageController {
 
     // 이미지 받으면 url로 변환 후 순서랑 같이 보내주는 컨트롤러
     @PostMapping("/{videoTemplateId}/{userId}")
-    public ResponseEntity<List<ImageDto>> uploadImages( @PathVariable Long videoTemplateId, @PathVariable String userId, @RequestParam("files") List<MultipartFile> files)
+    public ResponseEntity<List<ImageResponseDto>> uploadImages(@PathVariable Long videoTemplateId, @PathVariable String userId, @RequestParam("files") List<MultipartFile> files)
     {
         long decodedUserId = idObfuscator.decode(userId);
-        List<ImageDto> imageDtos = s3Service.uploadAndSave(decodedUserId, videoTemplateId, files);
+        List<ImageResponseDto> imageDtos = s3Service.uploadAndSave(decodedUserId, videoTemplateId, files);
         return ResponseEntity.ok(imageDtos);
+    }
+
+
+    @PostMapping("/{videoTemplateId}/{userId}/video")
+    public ResponseEntity<ApiResponse<?>> uploadImageTexts(@PathVariable Long videoTemplateId, @PathVariable String userId,
+            @RequestBody List<ImageRequestDto> request
+    ) {
+        long decodedUserId = idObfuscator.decode(userId);
+        s3Service.updateAdTexts(decodedUserId, videoTemplateId, request);
+
+        return ResponseEntity.ok(new ApiResponse<>("템플릿 이미지 저장 성공", null));
     }
 
     @GetMapping("/swagger")
