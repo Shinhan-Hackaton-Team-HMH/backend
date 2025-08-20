@@ -5,7 +5,7 @@ import lombok.Data;
 
 @Data
 @AllArgsConstructor
-public class ImageDto {
-    private Long id;
+public class ImageResponseDto {
     private String url;
+    private Long imageTemplate;
 }
