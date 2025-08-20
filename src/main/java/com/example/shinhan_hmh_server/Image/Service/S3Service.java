@@ -1,7 +1,13 @@
 package com.example.shinhan_hmh_server.Image.Service;
 
+import com.example.shinhan_hmh_server.Image.domain.TemplateImageEntity;
+import com.example.shinhan_hmh_server.Image.dto.ImageDto;
+import com.example.shinhan_hmh_server.Image.repository.ImageRepository;
+import com.example.shinhan_hmh_server.profile.domain.User;
+import com.example.shinhan_hmh_server.profile.repository.UserRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
 import software.amazon.awssdk.core.sync.RequestBody;
 import software.amazon.awssdk.services.s3.S3Client;
@@ -9,13 +15,47 @@ import software.amazon.awssdk.services.s3.model.GetUrlRequest;
 import software.amazon.awssdk.services.s3.model.PutObjectRequest;
 
 import java.io.IOException;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.UUID;
 
 @Service
+@Transactional
 @RequiredArgsConstructor
 public class S3Service {
 
     private final S3Client s3Client;
+    private final UserRepository userRepository;
+    private final ImageRepository imageRepository;
+
+    public List<ImageDto> uploadAndSave(Long userId, Long videoTemplateId, List<MultipartFile> files) {
+
+        User user = userRepository.findById(userId)
+                .orElseThrow(() -> new IllegalArgumentException("user not found: " + userId));
+
+        List<ImageDto> result = new ArrayList<>(files.size());
+
+        for (int i = 0; i < files.size(); i++) {
+            MultipartFile file = files.get(i);
+
+            // S3 업로드 -> URL
+            String imageUrl = uploadFile(file);
+
+            // 엔티티 저장 (순서 포함)
+            TemplateImageEntity entity = new TemplateImageEntity();
+            entity.setUser(user);
+            entity.setVideoTemplate(videoTemplateId);
+            entity.setImageTemplate(Long.valueOf(i));
+            entity.setUrl(imageUrl);
+
+            imageRepository.save(entity);
+            result.add(new ImageDto(
+                    entity.getUrl(),
+                    entity.getImageTemplate() == null ? null : entity.getImageTemplate().intValue() // ★ 타입 변환
+            ));
+        }
+        return result;
+    }
 
     public String uploadFile(MultipartFile file) {
         try {
@@ -26,7 +66,7 @@ public class S3Service {
                 extension = originalFilename.substring(originalFilename.lastIndexOf("."));
             }
 
-            String fileName = UUID.randomUUID() + "_" + extension;
+            String fileName = UUID.randomUUID() + extension;
 
             // S3 업로드 요청 생성
             PutObjectRequest putObjectRequest = PutObjectRequest.builder()
