@@ -1,9 +1,9 @@
-package com.example.shinhan_hmh_server.Image.Service;
+package com.example.shinhan_hmh_server.template.service;
 
-import com.example.shinhan_hmh_server.Image.domain.TemplateImageEntity;
-import com.example.shinhan_hmh_server.Image.dto.ImageRequestDto;
-import com.example.shinhan_hmh_server.Image.dto.ImageResponseDto;
-import com.example.shinhan_hmh_server.Image.repository.ImageRepository;
+import com.example.shinhan_hmh_server.template.domain.TemplateImageEntity;
+import com.example.shinhan_hmh_server.template.dto.ImageRequestDto;
+import com.example.shinhan_hmh_server.template.dto.ImageResponseDto;
+import com.example.shinhan_hmh_server.template.repository.TemplateRepository;
 import com.example.shinhan_hmh_server.profile.domain.User;
 import com.example.shinhan_hmh_server.profile.repository.UserRepository;
 import lombok.RequiredArgsConstructor;
@@ -27,7 +27,7 @@ public class S3Service {
 
     private final S3Client s3Client;
     private final UserRepository userRepository;
-    private final ImageRepository imageRepository;
+    private final TemplateRepository imageRepository;
 
     public List<ImageResponseDto> uploadAndSave(Long userId, Long videoTemplateId, List<MultipartFile> files) {
 
@@ -50,6 +50,7 @@ public class S3Service {
             entity.setUrl(imageUrl);
 
             imageRepository.save(entity);
+
             result.add(new ImageResponseDto(
                     entity.getUrl(),
                     entity.getImageTemplate()

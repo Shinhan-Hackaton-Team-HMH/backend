@@ -1,8 +1,8 @@
-package com.example.shinhan_hmh_server.Image.api;
+package com.example.shinhan_hmh_server.ocr.api;
 
-import com.example.shinhan_hmh_server.Image.Service.OCRService;
-import com.example.shinhan_hmh_server.Image.dto.BusinessResponseDto;
-import com.example.shinhan_hmh_server.Image.dto.BusinessUpdateRequestDto;
+import com.example.shinhan_hmh_server.ocr.Service.OCRService;
+import com.example.shinhan_hmh_server.ocr.dto.BusinessResponseDto;
+import com.example.shinhan_hmh_server.ocr.dto.BusinessUpdateRequestDto;
 import com.example.shinhan_hmh_server.global.ApiResponse;
 import com.example.shinhan_hmh_server.global.util.IdObfuscator;
 import io.swagger.v3.oas.annotations.Operation;
@@ -19,7 +19,7 @@ import org.springframework.web.multipart.MultipartFile;
 @RequiredArgsConstructor
 @Tag(name = "Business", description = "사업자등록증")
 @RequestMapping("/api/upload")
-public class FileUploadController {
+public class BusinessController {
 
     private final OCRService ocrService;
     private final IdObfuscator idObfuscator;

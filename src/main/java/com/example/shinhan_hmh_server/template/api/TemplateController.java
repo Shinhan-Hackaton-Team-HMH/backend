@@ -1,8 +1,8 @@
-package com.example.shinhan_hmh_server.Image.api;
+package com.example.shinhan_hmh_server.template.api;
 
-import com.example.shinhan_hmh_server.Image.Service.S3Service;
-import com.example.shinhan_hmh_server.Image.dto.ImageRequestDto;
-import com.example.shinhan_hmh_server.Image.dto.ImageResponseDto;
+import com.example.shinhan_hmh_server.template.service.S3Service;
+import com.example.shinhan_hmh_server.template.dto.ImageRequestDto;
+import com.example.shinhan_hmh_server.template.dto.ImageResponseDto;
 import com.example.shinhan_hmh_server.global.ApiResponse;
 import com.example.shinhan_hmh_server.global.util.IdObfuscator;
 import io.swagger.v3.oas.annotations.Operation;
@@ -21,7 +21,7 @@ import java.util.List;
 @RequestMapping("/api/template/image")
 @Tag(name = "Image", description = "템플릿 광고")
 @RequiredArgsConstructor
-public class ImageController {
+public class TemplateController {
 
     private final S3Service s3Service;
     private final IdObfuscator idObfuscator;

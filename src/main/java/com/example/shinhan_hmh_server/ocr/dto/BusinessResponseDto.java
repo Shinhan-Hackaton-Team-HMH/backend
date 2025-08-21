@@ -1,4 +1,4 @@
-package com.example.shinhan_hmh_server.Image.dto;
+package com.example.shinhan_hmh_server.ocr.dto;
 
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.*;

@@ -1,9 +1,9 @@
-package com.example.shinhan_hmh_server.Image.Service;
+package com.example.shinhan_hmh_server.ocr.Service;
 
-import com.example.shinhan_hmh_server.Image.domain.BusinessEntity;
-import com.example.shinhan_hmh_server.Image.dto.BusinessResponseDto;
-import com.example.shinhan_hmh_server.Image.dto.BusinessUpdateRequestDto;
-import com.example.shinhan_hmh_server.Image.repository.BusinessRepository;
+import com.example.shinhan_hmh_server.ocr.domain.BusinessEntity;
+import com.example.shinhan_hmh_server.ocr.dto.BusinessResponseDto;
+import com.example.shinhan_hmh_server.ocr.dto.BusinessUpdateRequestDto;
+import com.example.shinhan_hmh_server.ocr.repository.BusinessRepository;
 import com.example.shinhan_hmh_server.profile.domain.User;
 import com.example.shinhan_hmh_server.profile.repository.UserRepository;
 import com.google.auth.oauth2.ServiceAccountCredentials;

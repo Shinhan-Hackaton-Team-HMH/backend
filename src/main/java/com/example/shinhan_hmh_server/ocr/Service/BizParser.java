@@ -1,4 +1,4 @@
-package com.example.shinhan_hmh_server.Image.Service;
+package com.example.shinhan_hmh_server.ocr.Service;
 
 import org.springframework.stereotype.Component;
 
