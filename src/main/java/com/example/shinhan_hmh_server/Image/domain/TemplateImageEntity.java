@@ -8,7 +8,7 @@ import lombok.Setter;
 @Getter
 @Setter
 @Entity
-@Table(name = "teamplate_images")
+@Table(name = "template_images")
 public class TemplateImageEntity{
 
     @Id

@@ -5,6 +5,8 @@ import com.example.shinhan_hmh_server.Image.dto.ImageRequestDto;
 import com.example.shinhan_hmh_server.Image.dto.ImageResponseDto;
 import com.example.shinhan_hmh_server.global.ApiResponse;
 import com.example.shinhan_hmh_server.global.util.IdObfuscator;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -17,36 +19,37 @@ import java.util.List;
 @Slf4j
 @RestController
 @RequestMapping("/template/image")
+@Tag(name = "Image", description = "템플릿 광고")
 @RequiredArgsConstructor
-@Tag(name = "Image", description = "ImageTest API")
 public class ImageController {
 
     private final S3Service s3Service;
     private final IdObfuscator idObfuscator;
 
-    // 이미지 받으면 url로 변환 후 순서랑 같이 보내주는 컨트롤러
+    // 이미지 받으면 url로 변환 후 순서랑 같이 반환하는 컨트롤러
+    @Operation(summary = "템플릿 이미지 업로드", description = "템플릿 이미지를 받아 S3에 저장하고 URL&이미지 순서 반환")
     @PostMapping("/{videoTemplateId}/{userId}")
-    public ResponseEntity<List<ImageResponseDto>> uploadImages(@PathVariable Long videoTemplateId, @PathVariable String userId, @RequestParam("files") List<MultipartFile> files)
+    public ResponseEntity<List<ImageResponseDto>> uploadImages(
+            @Parameter(description = "영상 템플릿 ID") @PathVariable Long videoTemplateId,
+            @Parameter(description = "암호화된 유저 ID") @PathVariable String userId,
+            @Parameter(description = "업로드할 이미지 파일들") @RequestParam("files") List<MultipartFile> files)
     {
         long decodedUserId = idObfuscator.decode(userId);
         List<ImageResponseDto> imageDtos = s3Service.uploadAndSave(decodedUserId, videoTemplateId, files);
         return ResponseEntity.ok(imageDtos);
     }
 
-
-    @PostMapping("/{videoTemplateId}/{userId}/video")
-    public ResponseEntity<ApiResponse<?>> uploadImageTexts(@PathVariable Long videoTemplateId, @PathVariable String userId,
-            @RequestBody List<ImageRequestDto> request
-    ) {
+    // 광고 text와 ImageRequestDto를 같이 요청받는 컨트롤러
+    @Operation(summary = "템플릿 광고문구 업로드", description = "템플릿 이미지, url, 광고문구를 받아 DB 저장")
+    @PostMapping("/text/{videoTemplateId}/{userId}")
+    public ResponseEntity<ApiResponse<?>> uploadImageTexts(
+            @Parameter(description = "영상 템플릿 ID") @PathVariable Long videoTemplateId,
+            @Parameter(description = "암호화된 유저 ID") @PathVariable String userId,
+            @Parameter(description = "url + 이미지 순서 + 광고문구") @RequestBody List<ImageRequestDto> request)
+    {
         long decodedUserId = idObfuscator.decode(userId);
         s3Service.updateAdTexts(decodedUserId, videoTemplateId, request);
 
         return ResponseEntity.ok(new ApiResponse<>("템플릿 이미지 저장 성공", null));
-    }
-
-    @GetMapping("/swagger")
-    public String swagger() {
-        log.info("swagger 접속 성공");
-        return "swagger";
     }
 }

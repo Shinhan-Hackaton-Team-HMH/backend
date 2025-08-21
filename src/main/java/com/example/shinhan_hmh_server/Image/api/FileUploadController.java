@@ -5,6 +5,9 @@ import com.example.shinhan_hmh_server.Image.dto.BusinessResponseDto;
 import com.example.shinhan_hmh_server.Image.dto.BusinessUpdateRequestDto;
 import com.example.shinhan_hmh_server.global.ApiResponse;
 import com.example.shinhan_hmh_server.global.util.IdObfuscator;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.Parameter;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.ResponseEntity;
@@ -14,6 +17,7 @@ import org.springframework.web.multipart.MultipartFile;
 @Slf4j
 @RestController
 @RequiredArgsConstructor
+@Tag(name = "Business", description = "사업자등록증")
 @RequestMapping("/upload")
 public class FileUploadController {
 
@@ -21,8 +25,11 @@ public class FileUploadController {
     private final IdObfuscator idObfuscator;
 
     // 처음 사업자 등록증 업로드 후, DB에 url + user_id 저장
+    @Operation(summary = "사업자 등록증 1차")
     @PostMapping("/image/{userId}")
-    public ResponseEntity<ApiResponse<BusinessResponseDto>> uploadImageToGCS(@RequestParam("file") MultipartFile file, @PathVariable String userId) {
+    public ResponseEntity<ApiResponse<BusinessResponseDto>> uploadImageToGCS(
+            @Parameter(description = "사업자등록증") @RequestParam("file") MultipartFile file,
+            @Parameter(description = "암호화된 유저 ID") @PathVariable String userId) {
         try {
 
             // user_id 복호화
@@ -45,8 +52,12 @@ public class FileUploadController {
     }
 
     // 사업자 등록증 재확인절차
+    @Operation(summary = "사업자 등록증 2차")
     @PatchMapping("/businesses/{businessId}")
-    public ResponseEntity<ApiResponse<Void>> updateBusiness( @PathVariable Long businessId, @RequestParam("userId") String userId,  @RequestBody BusinessUpdateRequestDto request) {
+    public ResponseEntity<ApiResponse<Void>> updateBusiness(
+            @Parameter(description = "사업자등록증") @PathVariable Long businessId,
+            @Parameter(description = "암호화된 유저 ID") @RequestParam("userId") String userId,
+            @RequestBody BusinessUpdateRequestDto request) {
         try {
 
             long decodedUserId = idObfuscator.decode(userId);

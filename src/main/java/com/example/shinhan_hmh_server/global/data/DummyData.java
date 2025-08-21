@@ -2,8 +2,9 @@ package com.example.shinhan_hmh_server.global.data;
 
 import com.example.shinhan_hmh_server.profile.domain.User;
 import com.example.shinhan_hmh_server.profile.repository.UserRepository;
-import jakarta.annotation.PostConstruct;
 import lombok.RequiredArgsConstructor;
+import org.springframework.boot.context.event.ApplicationReadyEvent;
+import org.springframework.context.event.EventListener;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -13,7 +14,7 @@ import org.springframework.transaction.annotation.Transactional;
 public class DummyData {
     private final UserRepository userRepository;
 
-    @PostConstruct
+    @EventListener(ApplicationReadyEvent.class)
     public void init(){
         User user = User.builder()
                 .kakaoId(1111L)
