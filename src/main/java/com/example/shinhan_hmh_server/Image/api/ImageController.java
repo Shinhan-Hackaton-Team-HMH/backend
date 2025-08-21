@@ -18,7 +18,7 @@ import java.util.List;
 
 @Slf4j
 @RestController
-@RequestMapping("/template/image")
+@RequestMapping("/api/template/image")
 @Tag(name = "Image", description = "템플릿 광고")
 @RequiredArgsConstructor
 public class ImageController {
