@@ -8,8 +8,10 @@ import com.example.shinhan_hmh_server.global.util.IdObfuscator;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import jakarta.servlet.http.HttpServletRequest;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
@@ -34,8 +36,20 @@ public class TemplateController {
             @Parameter(description = "암호화된 유저 ID") @PathVariable String userId,
             @Parameter(description = "업로드할 이미지 파일들") @RequestParam("files") List<MultipartFile> files)
     {
+        log.info(">>> uploadImages called");
+        log.info("videoTemplateId = {}", videoTemplateId);
+        log.info("userId(암호화) = {}", userId);
+        log.info("파일 개수 = {}", files.size());
+        for (MultipartFile file : files) {
+            log.info("파일 이름: {}, 사이즈: {}", file.getOriginalFilename(), file.getSize());
+        }
+
         long decodedUserId = idObfuscator.decode(userId);
+        log.info("복호화된 userId = {}", decodedUserId);
+
         List<ImageResponseDto> imageDtos = s3Service.uploadAndSave(decodedUserId, videoTemplateId, files);
+        log.info("uploadAndSave 성공적으로 끝남");
+
         return ResponseEntity.ok(imageDtos);
     }
 
@@ -52,4 +66,5 @@ public class TemplateController {
 
         return ResponseEntity.ok(new ApiResponse<>("템플릿 이미지 저장 성공", null));
     }
+
 }

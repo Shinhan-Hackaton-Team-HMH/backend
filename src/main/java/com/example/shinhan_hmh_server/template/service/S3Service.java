@@ -3,6 +3,7 @@ package com.example.shinhan_hmh_server.template.service;
 import com.example.shinhan_hmh_server.template.domain.TemplateImageEntity;
 import com.example.shinhan_hmh_server.template.dto.ImageRequestDto;
 import com.example.shinhan_hmh_server.template.dto.ImageResponseDto;
+import com.example.shinhan_hmh_server.template.dto.TemplateImageRequestDto;
 import com.example.shinhan_hmh_server.template.repository.TemplateRepository;
 import com.example.shinhan_hmh_server.profile.domain.User;
 import com.example.shinhan_hmh_server.profile.repository.UserRepository;
@@ -28,6 +29,7 @@ public class S3Service {
     private final S3Client s3Client;
     private final UserRepository userRepository;
     private final TemplateRepository imageRepository;
+    private final PythonSyncService pythonSyncService;
 
     public List<ImageResponseDto> uploadAndSave(Long userId, Long videoTemplateId, List<MultipartFile> files) {
 
@@ -58,6 +60,7 @@ public class S3Service {
         }
         return result;
     }
+
     public String uploadFile(MultipartFile file) {
         try {
             String originalFilename = file.getOriginalFilename();
@@ -96,6 +99,8 @@ public class S3Service {
 
     @Transactional
     public void updateAdTexts(Long userId, Long videoTemplateId, List<ImageRequestDto> images) {
+        List<TemplateImageRequestDto> templateList = new ArrayList<>();
+
         for (ImageRequestDto item : images) {
             imageRepository.findByUserUserIdAndVideoTemplateAndImageTemplate(
                     userId, videoTemplateId, item.getImageTemplate()
@@ -108,10 +113,20 @@ public class S3Service {
                 entity.setText3(texts.length > 2 ? texts[2] : null);
 
                 imageRepository.save(entity);
+
+                templateList.add(new TemplateImageRequestDto(
+                        userId,
+                        videoTemplateId,
+                        entity.getImageTemplate(),
+                        entity.getText1(),
+                        entity.getText2(),
+                        entity.getText3(),
+                        entity.getUrl()
+                ));
             });
         }
+
+        pythonSyncService.sendTemplateImages(templateList);
     }
-
-
 
 }
