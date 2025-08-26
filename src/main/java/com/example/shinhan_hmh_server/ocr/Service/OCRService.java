@@ -161,16 +161,19 @@ public class OCRService {
 
         businessRepository.save(entity);
 
-        return new BusinessResponseDto(
+        BusinessResponseDto dto = new BusinessResponseDto(
                 entity.getBizId(),
-                bizNumber,
-                bizName,
-                ownerName,
-                address,
-                bizType,
-                bizSubtype
+                (bizNumber == null) ? "" : bizNumber,
+                (bizName == null) ? "" : bizName,
+                (ownerName == null) ? "" : ownerName, // null 체크 추가
+                (address == null) ? "" : address,
+                (bizType == null) ? "" : bizType,
+                (bizSubtype == null) ? "" : bizSubtype
         );
+
+        return dto;
     }
+
 
     private static String preprocessText(String text) {
         return text
