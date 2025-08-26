@@ -1,14 +1,13 @@
 package com.example.shinhan_hmh_server.template.api;
 
-import com.example.shinhan_hmh_server.template.service.S3Service;
-import com.example.shinhan_hmh_server.template.dto.ImageRequestDto;
-import com.example.shinhan_hmh_server.template.dto.ImageResponseDto;
 import com.example.shinhan_hmh_server.global.ApiResponse;
 import com.example.shinhan_hmh_server.global.util.IdObfuscator;
+import com.example.shinhan_hmh_server.template.dto.ImageRequestDto;
+import com.example.shinhan_hmh_server.template.dto.ImageResponseDto;
+import com.example.shinhan_hmh_server.template.service.S3Service;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.tags.Tag;
-import jakarta.servlet.http.HttpServletRequest;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.MediaType;
@@ -30,16 +29,12 @@ public class TemplateController {
 
     // 이미지 받으면 url로 변환 후 순서랑 같이 반환하는 컨트롤러
     @Operation(summary = "템플릿 이미지 업로드", description = "템플릿 이미지를 받아 S3에 저장하고 URL&이미지 순서 반환")
-    @PostMapping("/{videoTemplateId}/{userId}")
+    @PostMapping(value = "/{videoTemplateId}/{userId}", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     public ResponseEntity<List<ImageResponseDto>> uploadImages(
             @Parameter(description = "영상 템플릿 ID") @PathVariable Long videoTemplateId,
             @Parameter(description = "암호화된 유저 ID") @PathVariable String userId,
-            @Parameter(description = "업로드할 이미지 파일들") @RequestParam("files") List<MultipartFile> files)
+            @Parameter(description = "업로드할 이미지 파일들") @RequestPart("files") List<MultipartFile> files)
     {
-        log.info(">>> uploadImages called");
-        log.info("videoTemplateId = {}", videoTemplateId);
-        log.info("userId(암호화) = {}", userId);
-        log.info("파일 개수 = {}", files.size());
         for (MultipartFile file : files) {
             log.info("파일 이름: {}, 사이즈: {}", file.getOriginalFilename(), file.getSize());
         }
