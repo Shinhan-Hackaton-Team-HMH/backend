@@ -1,9 +1,9 @@
-package com.example.shinhan_hmh_server.Image.Service;
+package com.example.shinhan_hmh_server.ocr.Service;
 
-import com.example.shinhan_hmh_server.Image.domain.BusinessEntity;
-import com.example.shinhan_hmh_server.Image.dto.BusinessResponseDto;
-import com.example.shinhan_hmh_server.Image.dto.BusinessUpdateRequestDto;
-import com.example.shinhan_hmh_server.Image.repository.BusinessRepository;
+import com.example.shinhan_hmh_server.ocr.domain.BusinessEntity;
+import com.example.shinhan_hmh_server.ocr.dto.BusinessResponseDto;
+import com.example.shinhan_hmh_server.ocr.dto.BusinessUpdateRequestDto;
+import com.example.shinhan_hmh_server.ocr.repository.BusinessRepository;
 import com.example.shinhan_hmh_server.profile.domain.User;
 import com.example.shinhan_hmh_server.profile.repository.UserRepository;
 import com.google.auth.oauth2.ServiceAccountCredentials;
@@ -161,16 +161,19 @@ public class OCRService {
 
         businessRepository.save(entity);
 
-        return new BusinessResponseDto(
+        BusinessResponseDto dto = new BusinessResponseDto(
                 entity.getBizId(),
-                bizNumber,
-                bizName,
-                ownerName,
-                address,
-                bizType,
-                bizSubtype
+                (bizNumber == null) ? "" : bizNumber,
+                (bizName == null) ? "" : bizName,
+                (ownerName == null) ? "" : ownerName, // null 체크 추가
+                (address == null) ? "" : address,
+                (bizType == null) ? "" : bizType,
+                (bizSubtype == null) ? "" : bizSubtype
         );
+
+        return dto;
     }
+
 
     private static String preprocessText(String text) {
         return text

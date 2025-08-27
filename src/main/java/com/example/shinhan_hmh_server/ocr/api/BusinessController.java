@@ -1,15 +1,16 @@
-package com.example.shinhan_hmh_server.Image.api;
+package com.example.shinhan_hmh_server.ocr.api;
 
-import com.example.shinhan_hmh_server.Image.Service.OCRService;
-import com.example.shinhan_hmh_server.Image.dto.BusinessResponseDto;
-import com.example.shinhan_hmh_server.Image.dto.BusinessUpdateRequestDto;
 import com.example.shinhan_hmh_server.global.ApiResponse;
 import com.example.shinhan_hmh_server.global.util.IdObfuscator;
+import com.example.shinhan_hmh_server.ocr.Service.OCRService;
+import com.example.shinhan_hmh_server.ocr.dto.BusinessResponseDto;
+import com.example.shinhan_hmh_server.ocr.dto.BusinessUpdateRequestDto;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
@@ -18,17 +19,17 @@ import org.springframework.web.multipart.MultipartFile;
 @RestController
 @RequiredArgsConstructor
 @Tag(name = "Business", description = "사업자등록증")
-@RequestMapping("/upload")
-public class FileUploadController {
+@RequestMapping("/api/upload")
+public class BusinessController {
 
     private final OCRService ocrService;
     private final IdObfuscator idObfuscator;
 
     // 처음 사업자 등록증 업로드 후, DB에 url + user_id 저장
     @Operation(summary = "사업자 등록증 1차")
-    @PostMapping("/image/{userId}")
+    @PostMapping(value = "/image/{userId}", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     public ResponseEntity<ApiResponse<BusinessResponseDto>> uploadImageToGCS(
-            @Parameter(description = "사업자등록증") @RequestParam("file") MultipartFile file,
+            @Parameter(description = "사업자등록증") @RequestPart("file") MultipartFile file,
             @Parameter(description = "암호화된 유저 ID") @PathVariable String userId) {
         try {
 

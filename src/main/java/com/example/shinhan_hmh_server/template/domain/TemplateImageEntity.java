@@ -1,4 +1,4 @@
-package com.example.shinhan_hmh_server.Image.domain;
+package com.example.shinhan_hmh_server.template.domain;
 
 import com.example.shinhan_hmh_server.profile.domain.User;
 import jakarta.persistence.*;

@@ -1,6 +1,5 @@
 package com.example.shinhan_hmh_server.profile.api;
 
-import com.example.shinhan_hmh_server.global.ApiResponse;
 import com.example.shinhan_hmh_server.global.util.IdObfuscator;
 import com.example.shinhan_hmh_server.profile.domain.User;
 import com.example.shinhan_hmh_server.profile.dto.KakaoLoginResponse;
@@ -24,22 +23,13 @@ import java.io.IOException;
 @RestController
 @RequiredArgsConstructor
 @RequestMapping("/api/auth")
-@Tag(name = "Kakao", description = "카카오 & 기본호출")
+@Tag(name = "Kakao", description = "카카오")
 public class KakaoAuthController {
 
     private final UserService userService;
     private final KakaoService kakaoService;
     private final IdObfuscator idObfuscator;
 
-    // 프론트엔드 기본 호출 테스트
-    @Operation(summary = "프론트엔드 기본 호출 테스트")
-    @GetMapping
-    public ResponseEntity<ApiResponse> test() {
-        log.info("프론트엔드 테스트 api 접속");
-
-        ApiResponse apiResponse = new ApiResponse("호출 테스트 성공", null);
-        return ResponseEntity.ok(apiResponse);
-    }
 
     // 인가 코드를 이용해 토큰을 받고, 해당 토큰으로 사용자 정보를 이용하여 서비스에 회원가입
     @Operation(summary = "카카오로그인", description = "간편가입 & 로그인")

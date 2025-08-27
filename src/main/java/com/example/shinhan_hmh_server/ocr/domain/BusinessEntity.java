@@ -1,7 +1,7 @@
-package com.example.shinhan_hmh_server.Image.domain;
+package com.example.shinhan_hmh_server.ocr.domain;
 
 
-import com.example.shinhan_hmh_server.Image.dto.BusinessUpdateRequestDto;
+import com.example.shinhan_hmh_server.ocr.dto.BusinessUpdateRequestDto;
 import com.example.shinhan_hmh_server.profile.domain.User;
 import jakarta.persistence.*;
 import lombok.Getter;

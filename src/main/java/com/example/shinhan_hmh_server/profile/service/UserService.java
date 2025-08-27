@@ -29,7 +29,7 @@ public class UserService {
         log.info("[saveOrLogin] 추출된 정보 - return 들어감");
 
         // DB 조회
-        return userRepository.findById(kakaoId)
+        return userRepository.findByKakaoId(kakaoId)
                 .map(u -> {
                     if (!nickname.equals(u.getProfileNickname())) {
                         u.setProfileNickname(nickname);
