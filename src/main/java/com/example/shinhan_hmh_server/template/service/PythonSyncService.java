@@ -10,6 +10,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.web.client.RestTemplate;
 
 import java.util.List;
+import java.util.Map;
 
 @Slf4j
 @Service
@@ -19,7 +20,7 @@ public class PythonSyncService {
     @Value("${custom.python-server-url}")
     private String serverUrl;
 
-    public void sendTemplateImages(List<TemplateImageRequestDto> templates) {
+    public String sendTemplateImages(List<TemplateImageRequestDto> templates) {
         String pythonUrl = serverUrl + "/receive-images";
 
         HttpHeaders headers = new HttpHeaders();
@@ -29,15 +30,28 @@ public class PythonSyncService {
         RestTemplate restTemplate = new RestTemplate();
 
         try {
-            ResponseEntity<String> response = restTemplate.postForEntity(
+            ResponseEntity<Map> response = restTemplate.postForEntity(
                     pythonUrl,
                     requestEntity,
-                    String.class
+                    Map.class
             );
-            log.info("파이썬 서버 응답: {}", response.getBody());
+
+            if (response.getStatusCode().is2xxSuccessful()) {
+                Map<String, Object> body = response.getBody();
+                if (body != null && body.containsKey("videoUrl")) {
+                    String videoUrl = (String) body.get("videoUrl");
+                    return videoUrl;
+                } else {
+                    log.warn("videoUrl 없음. 응답: {}", body);
+                }
+            } else {
+                log.error("파이썬 서버 응답 실패: {}", response.getStatusCode());
+            }
+
         } catch (Exception e) {
             log.error("파이썬 서버 전송 실패", e);
         }
-    }
 
+        return null;
+    }
 }

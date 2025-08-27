@@ -5,6 +5,7 @@ import com.example.shinhan_hmh_server.global.util.IdObfuscator;
 import com.example.shinhan_hmh_server.template.dto.ImageRequestDto;
 import com.example.shinhan_hmh_server.template.dto.ImageResponseDto;
 import com.example.shinhan_hmh_server.template.service.S3Service;
+import com.example.shinhan_hmh_server.video.dto.VideoResponseDto;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -57,9 +58,17 @@ public class TemplateController {
             @Parameter(description = "url + 이미지 순서 + 광고문구") @RequestBody List<ImageRequestDto> request)
     {
         long decodedUserId = idObfuscator.decode(userId);
-        s3Service.updateAdTexts(decodedUserId, videoTemplateId, request);
 
-        return ResponseEntity.ok(new ApiResponse<>("템플릿 이미지 저장 성공", null));
+        String videoUrl = s3Service.updateAdTexts(decodedUserId, videoTemplateId, request);
+
+        if (videoUrl != null) {
+            return ResponseEntity.ok(
+                    new ApiResponse<>("video 업로드 성공", new VideoResponseDto(videoUrl))
+            );
+        } else {
+            return ResponseEntity.status(500)
+                    .body(new ApiResponse<>("Flask 영상 생성/업로드 실패", null));
+        }
     }
 
 }

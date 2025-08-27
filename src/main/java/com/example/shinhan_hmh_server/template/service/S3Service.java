@@ -98,7 +98,7 @@ public class S3Service {
     }
 
     @Transactional
-    public void updateAdTexts(Long userId, Long videoTemplateId, List<ImageRequestDto> images) {
+    public String updateAdTexts(Long userId, Long videoTemplateId, List<ImageRequestDto> images) {
         List<TemplateImageRequestDto> templateList = new ArrayList<>();
 
         for (ImageRequestDto item : images) {
@@ -126,7 +126,7 @@ public class S3Service {
             });
         }
 
-        pythonSyncService.sendTemplateImages(templateList);
+        return pythonSyncService.sendTemplateImages(templateList);
     }
 
 }
