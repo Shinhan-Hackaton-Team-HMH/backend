@@ -20,7 +20,7 @@ public class ViduEntity {
     private User user;
 
     @Column(name = "image_template", nullable = false)
-    private Long imageTemplate; // 템플릿에서의 이미지 순서
+    private Long imageTemplate;
 
     @Column(name = "text1")
     private String text1;
@@ -32,5 +32,11 @@ public class ViduEntity {
     private String text3;
 
     @Column(length = 1024)
-    private String url;
+    private String imgUrl;
+
+    @Column(length = 1024)
+    private String videoUrl;
+
+    @Column(name = "task_id")
+    private String taskId;
 }
