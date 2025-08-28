@@ -30,55 +30,21 @@ public class ViduController {
 
     @Operation(summary = "Vidu 이미지 업로드", description = "Vidu 이미지 받기")
     @PostMapping(value = "/{userId}", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
-    public ResponseEntity<JsonNode> uploadImages(
+    public ResponseEntity<List<JsonNode>> uploadImages(
             @Parameter(description = "암호화된 유저 ID") @PathVariable String userId,
             @Parameter(description = "업로드할 이미지 파일들") @RequestPart("files") List<MultipartFile> files) {
-        for (MultipartFile file : files) {
-            log.info("파일 이름: {}, 사이즈: {}", file.getOriginalFilename(), file.getSize());
-        }
 
         long decodedUserId = idObfuscator.decode(userId);
-        log.info("복호화된 userId = {}", decodedUserId);
-
-        JsonNode videoResponse = viduService.createVideoFromUploadedImages(decodedUserId, files);
-        log.info("uploadAndSave 성공적으로 끝남");
+        List<JsonNode> videoResponse = viduService.createVideoFromUploadedImages(decodedUserId, files);
 
         return ResponseEntity.ok(videoResponse);
     }
 
+    @Operation(summary = "Vidu Callback API")
     @PostMapping("/callback")
     public ResponseEntity<Void> receiveViduCallback(@RequestBody JsonNode payload) {
-        log.info("[Vidu Callback 수신] payload = {}", payload);
 
-        String taskId = payload.path("id").asText(null);
-        String state = payload.path("state").asText(null);
-
-
-        if ("success".equals(state)) {
-            JsonNode creations = payload.path("creations");
-            if (creations.isArray() && creations.size() > 0) {
-                String videoUrl = creations.get(0).path("url").asText(null);
-
-                if (videoUrl != null) {
-                    log.info("성공적으로 비디오 생성됨: {}", videoUrl);
-                    List<ViduEntity> entities = viduRepository.findByTaskId(taskId);
-                    for (ViduEntity entity : entities) {
-                        entity.setVideoUrl(videoUrl);
-                        viduRepository.save(entity);
-                    }
-                } else {
-                    log.warn("videoUrl이 creations 안에 없음");
-                }
-            } else {
-                log.warn("creations 배열이 비었거나 없음");
-            }
-        } else if ("failed".equals(state)) {
-            String errorCode = payload.path("err_code").asText("");
-            log.error("비디오 생성 실패: taskId={}, errorCode={}", taskId, errorCode);
-        } else {
-            log.info("상태: {}", state);
-        }
-
+        viduService.handleViduCallback(payload);
         return ResponseEntity.ok().build();
     }
 }

@@ -34,6 +34,8 @@ public class ViduEntity {
     @Column(length = 1024)
     private String imgUrl;
 
+    private String template;
+
     @Column(length = 1024)
     private String videoUrl;
 

@@ -16,7 +16,9 @@ import software.amazon.awssdk.services.s3.S3Client;
 import software.amazon.awssdk.services.s3.model.GetUrlRequest;
 import software.amazon.awssdk.services.s3.model.PutObjectRequest;
 
+import java.io.ByteArrayInputStream;
 import java.io.IOException;
+import java.io.InputStream;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
@@ -128,5 +130,31 @@ public class S3Service {
 
         return pythonSyncService.sendTemplateImages(templateList);
     }
+
+    public String upload(InputStream inputStream, String fileName, String contentType) {
+        try {
+            byte[] bytes = inputStream.readAllBytes();
+
+            PutObjectRequest putObjectRequest = PutObjectRequest.builder()
+                    .bucket("shinhan-hmh-files")
+                    .key(fileName)
+                    .contentType(contentType)
+                    .build();
+
+            s3Client.putObject(putObjectRequest, RequestBody.fromBytes(bytes));
+
+            GetUrlRequest getUrlRequest = GetUrlRequest.builder()
+                    .bucket("shinhan-hmh-files")
+                    .key(fileName)
+                    .build();
+
+            return s3Client.utilities().getUrl(getUrlRequest).toString();
+
+        } catch (IOException e) {
+            throw new RuntimeException("S3 업로드 중 오류 발생", e);
+        }
+    }
+
+
 
 }
