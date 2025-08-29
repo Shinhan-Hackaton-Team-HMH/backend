@@ -1,6 +1,9 @@
 package com.example.shinhan_hmh_server.vidu.api;
 
+import com.example.shinhan_hmh_server.global.ApiResponse;
 import com.example.shinhan_hmh_server.global.util.IdObfuscator;
+import com.example.shinhan_hmh_server.template.dto.ImageRequestDto;
+import com.example.shinhan_hmh_server.video.dto.VideoResponseDto;
 import com.example.shinhan_hmh_server.vidu.domain.ViduEntity;
 import com.example.shinhan_hmh_server.vidu.repository.ViduRepository;
 import com.example.shinhan_hmh_server.vidu.service.ViduService;
