@@ -1,12 +1,12 @@
 package com.example.shinhan_hmh_server.template.service;
 
+import com.example.shinhan_hmh_server.profile.domain.User;
+import com.example.shinhan_hmh_server.profile.repository.UserRepository;
 import com.example.shinhan_hmh_server.template.domain.TemplateImageEntity;
 import com.example.shinhan_hmh_server.template.dto.ImageRequestDto;
 import com.example.shinhan_hmh_server.template.dto.ImageResponseDto;
 import com.example.shinhan_hmh_server.template.dto.TemplateImageRequestDto;
 import com.example.shinhan_hmh_server.template.repository.TemplateRepository;
-import com.example.shinhan_hmh_server.profile.domain.User;
-import com.example.shinhan_hmh_server.profile.repository.UserRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -17,6 +17,7 @@ import software.amazon.awssdk.services.s3.model.GetUrlRequest;
 import software.amazon.awssdk.services.s3.model.PutObjectRequest;
 
 import java.io.IOException;
+import java.io.InputStream;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
@@ -105,12 +106,9 @@ public class S3Service {
             imageRepository.findByUserUserIdAndVideoTemplateAndImageTemplate(
                     userId, videoTemplateId, item.getImageTemplate()
             ).ifPresent(entity -> {
-
-                String[] texts = item.getAdText().split("\\n");
-
-                entity.setText1(texts.length > 0 ? texts[0] : null);
-                entity.setText2(texts.length > 1 ? texts[1] : null);
-                entity.setText3(texts.length > 2 ? texts[2] : null);
+                entity.setText1(item.getText1());
+                entity.setText2(item.getText2());
+                entity.setText3(item.getText3());
 
                 imageRepository.save(entity);
 
@@ -128,5 +126,31 @@ public class S3Service {
 
         return pythonSyncService.sendTemplateImages(templateList);
     }
+
+    public String upload(InputStream inputStream, String fileName, String contentType) {
+        try {
+            byte[] bytes = inputStream.readAllBytes();
+
+            PutObjectRequest putObjectRequest = PutObjectRequest.builder()
+                    .bucket("shinhan-hmh-files")
+                    .key(fileName)
+                    .contentType(contentType)
+                    .build();
+
+            s3Client.putObject(putObjectRequest, RequestBody.fromBytes(bytes));
+
+            GetUrlRequest getUrlRequest = GetUrlRequest.builder()
+                    .bucket("shinhan-hmh-files")
+                    .key(fileName)
+                    .build();
+
+            return s3Client.utilities().getUrl(getUrlRequest).toString();
+
+        } catch (IOException e) {
+            throw new RuntimeException("S3 업로드 중 오류 발생", e);
+        }
+    }
+
+
 
 }
