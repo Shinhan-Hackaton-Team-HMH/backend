@@ -6,6 +6,7 @@ import com.example.shinhan_hmh_server.template.dto.ImageRequestDto;
 import com.example.shinhan_hmh_server.template.dto.ImageResponseDto;
 import com.example.shinhan_hmh_server.template.service.S3Service;
 import com.example.shinhan_hmh_server.video.dto.VideoResponseDto;
+import com.example.shinhan_hmh_server.vidu.service.ViduService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -16,20 +17,22 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 
+import java.util.ArrayList;
 import java.util.List;
 
 @Slf4j
 @RestController
 @RequestMapping("/api/template/image")
-@Tag(name = "Image", description = "템플릿 광고")
+@Tag(name = "Image", description = "광고제작")
 @RequiredArgsConstructor
 public class TemplateController {
 
     private final S3Service s3Service;
+    private final ViduService viduService;
     private final IdObfuscator idObfuscator;
 
     // 이미지 받으면 url로 변환 후 순서랑 같이 반환하는 컨트롤러
-    @Operation(summary = "템플릿 이미지 업로드", description = "템플릿 이미지를 받아 S3에 저장하고 URL&이미지 순서 반환")
+    @Operation(summary = "이미지 업로드", description = "광고 이미지를 받아 S3에 저장하고 URL&이미지 순서 반환")
     @PostMapping(value = "/{videoTemplateId}/{userId}", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     public ResponseEntity<List<ImageResponseDto>> uploadImages(
             @Parameter(description = "영상 템플릿 ID") @PathVariable Long videoTemplateId,
@@ -45,6 +48,16 @@ public class TemplateController {
 
         List<ImageResponseDto> imageDtos = s3Service.uploadAndSave(decodedUserId, videoTemplateId, files);
         log.info("uploadAndSave 성공적으로 끝남");
+
+        // 이미지 URL 목록을 Vidu 요청에 사용
+        List<String> imageUrls = new ArrayList<>();
+        for (ImageResponseDto dto : imageDtos) {
+            // getImgUrl()을 사용하여 이미지 URL을 가져옴
+            imageUrls.add(dto.getImgUrl());
+        }
+
+        viduService.createVideoFromUploadedImagesAsync(decodedUserId, imageUrls);
+        log.info("비동기 요청성공");
 
         return ResponseEntity.ok(imageDtos);
     }

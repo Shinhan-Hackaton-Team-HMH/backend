@@ -7,6 +7,7 @@ import com.example.shinhan_hmh_server.template.dto.ImageRequestDto;
 import com.example.shinhan_hmh_server.template.dto.ImageResponseDto;
 import com.example.shinhan_hmh_server.template.dto.TemplateImageRequestDto;
 import com.example.shinhan_hmh_server.template.repository.TemplateRepository;
+import com.example.shinhan_hmh_server.vidu.service.ViduService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -50,12 +51,12 @@ public class S3Service {
             entity.setUser(user);
             entity.setVideoTemplate(videoTemplateId);
             entity.setImageTemplate(Long.valueOf(i));
-            entity.setUrl(imageUrl);
+            entity.setImgUrl(imageUrl);
 
             imageRepository.save(entity);
 
             result.add(new ImageResponseDto(
-                    entity.getUrl(),
+                    entity.getImgUrl(),
                     entity.getImageTemplate()
             ));
         }
@@ -119,38 +120,12 @@ public class S3Service {
                         entity.getText1(),
                         entity.getText2(),
                         entity.getText3(),
-                        entity.getUrl()
+                        entity.getImgUrl()
                 ));
             });
         }
 
         return pythonSyncService.sendTemplateImages(templateList);
     }
-
-    public String upload(InputStream inputStream, String fileName, String contentType) {
-        try {
-            byte[] bytes = inputStream.readAllBytes();
-
-            PutObjectRequest putObjectRequest = PutObjectRequest.builder()
-                    .bucket("shinhan-hmh-files")
-                    .key(fileName)
-                    .contentType(contentType)
-                    .build();
-
-            s3Client.putObject(putObjectRequest, RequestBody.fromBytes(bytes));
-
-            GetUrlRequest getUrlRequest = GetUrlRequest.builder()
-                    .bucket("shinhan-hmh-files")
-                    .key(fileName)
-                    .build();
-
-            return s3Client.utilities().getUrl(getUrlRequest).toString();
-
-        } catch (IOException e) {
-            throw new RuntimeException("S3 업로드 중 오류 발생", e);
-        }
-    }
-
-
 
 }

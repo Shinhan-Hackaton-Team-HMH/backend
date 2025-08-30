@@ -2,6 +2,8 @@ package com.example.shinhan_hmh_server.vidu.service;
 
 import com.example.shinhan_hmh_server.profile.domain.User;
 import com.example.shinhan_hmh_server.profile.repository.UserRepository;
+import com.example.shinhan_hmh_server.template.domain.TemplateImageEntity;
+import com.example.shinhan_hmh_server.template.repository.TemplateRepository;
 import com.example.shinhan_hmh_server.template.service.S3Service;
 import com.example.shinhan_hmh_server.vidu.domain.ViduEntity;
 import com.example.shinhan_hmh_server.vidu.dto.ViduRequestDto;
@@ -14,6 +16,8 @@ import org.springframework.http.HttpEntity;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
+import org.springframework.scheduling.annotation.Async;
+import org.springframework.scheduling.annotation.EnableAsync;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.client.RestTemplate;
@@ -25,15 +29,17 @@ import java.net.URL;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
+import java.util.concurrent.CompletableFuture;
 
 @Slf4j
 @Service
+@EnableAsync
 @Transactional
 @RequiredArgsConstructor
 public class ViduService {
 
-    private final ViduRepository viduRepository;
     private final UserRepository userRepository;
+    private final TemplateRepository templateRepository;
     private final S3Service s3Service;
 
     private static final String VIDU_URL = "https://api.vidu.com/ent/v2/template2video";
@@ -45,32 +51,21 @@ public class ViduService {
     @Value("${vidu.callback-url}")
     private String callbackUrlBase;
 
-    public List<JsonNode> createVideoFromUploadedImages(Long userId, List<MultipartFile> files) {
-        User user = userRepository.findById(userId)
-                .orElseThrow(() -> new IllegalArgumentException("user not found: " + userId));
-
+    @Async
+    public CompletableFuture<List<JsonNode>> createVideoFromUploadedImagesAsync(Long userId, List<String> imageUrls) {
         List<JsonNode> results = new ArrayList<>();
         List<String> templates = List.of("orbit", "orbit_dolly", "zoom_in");
 
-        for (int i = 0; i < files.size(); i++) {
-            MultipartFile file = files.get(i);
+        for (int i = 0; i < imageUrls.size(); i++) {
+            String imageUrl = imageUrls.get(i);
             String template = templates.get(i % templates.size());
 
-            // S3 업로드
-            String imageUrl = s3Service.uploadFile(file);
+            // 요청 전 템플릿 및 이미지 URL 로그 출력
+            log.info("[VIDU 요청] 템플릿: {}, 이미지 URL: {}", template, imageUrl);
 
-            // DB 저장
-            ViduEntity entity = new ViduEntity();
-            entity.setUser(user);
-            entity.setImageTemplate((long) i);
-            entity.setImgUrl(imageUrl);
-            entity.setTemplate(template);
-            viduRepository.save(entity);
-
-            // Vidu 요청
             ViduRequestDto body = new ViduRequestDto();
             body.setTemplate(template);
-            body.setImages(List.of(imageUrl)); // 단일 이미지
+            body.setImages(List.of(imageUrl));  // 이미지 URL 배열 전달
             body.setPrompt("This image will be turned into a promotional video for actual digital out-of-home (DOOH) advertising");
             body.setSeed(0);
             body.setCallbackUrl(callbackUrlBase + "/api/vidu/callback");
@@ -80,17 +75,24 @@ public class ViduService {
             headers.set("Authorization", "Token " + apiKey);
 
             HttpEntity<ViduRequestDto> entityRequest = new HttpEntity<>(body, headers);
+
+            // Vidu API에 요청 보내기
             ResponseEntity<JsonNode> res = restTemplate.postForEntity(VIDU_URL, entityRequest, JsonNode.class);
 
-            // taskId 저장
-            String taskId = res.getBody().path("task_id").asText(null);
-            entity.setTaskId(taskId);
-            viduRepository.save(entity);
+            JsonNode responseBody = res.getBody();
+            String taskId = responseBody.path("task_id").asText(null);
 
-            results.add(res.getBody()); // 응답 저장
+            TemplateImageEntity entity = templateRepository.findByUserUserIdAndImgUrl(userId, imageUrl)
+                    .orElse(null);
+
+            entity.setTaskId(taskId);
+            templateRepository.save(entity);
+
+            results.add(responseBody);
         }
-        return results;
+        return CompletableFuture.completedFuture(results);
     }
+
 
     @Transactional
     public void handleViduCallback(JsonNode payload) {
@@ -116,22 +118,14 @@ public class ViduService {
 
         log.info("Vidu 영상 URL: {}", viduUrl);
 
-        try (InputStream in = new URL(viduUrl).openStream()) {
-            // 1. AWS S3에 업로드
-            String fileName = "vidu/video_" + UUID.randomUUID() + ".mp4";
-            String s3Url = s3Service.upload(in, fileName, "video/mp4");
-
-            // 2. DB 업데이트
-            List<ViduEntity> entities = viduRepository.findByTaskId(taskId);
-            for (ViduEntity entity : entities) {
-                entity.setVideoUrl(s3Url);
-                viduRepository.save(entity);
-            }
-
-            log.info("S3에 업로드 완료 및 DB 저장: {}", s3Url);
-
-        } catch (IOException e) {
-            log.error("Vidu 영상 다운로드 실패", e);
+        // 비디오 URL을 DB에 저장
+        List<TemplateImageEntity> entities = templateRepository.findByTaskId(taskId);
+        for (TemplateImageEntity entity : entities) {
+            entity.setViduUrl(viduUrl);  // S3 URL을 `viduUrl`에 저장
+            templateRepository.save(entity);
         }
+
+        log.info("S3에 비디오 업로드 완료 및 DB 저장: {}", viduUrl);
+
     }
 }
