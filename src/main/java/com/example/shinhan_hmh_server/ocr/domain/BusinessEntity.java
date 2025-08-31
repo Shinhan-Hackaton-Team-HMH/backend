@@ -46,4 +46,5 @@ public class BusinessEntity {
         this.biz_subtype = req.getBiz_subtype();
     }
 
+    private boolean deliberation = false;   // 광고 업종 심의 여부
 }

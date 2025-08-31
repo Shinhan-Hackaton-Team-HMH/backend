@@ -3,6 +3,7 @@ package com.example.shinhan_hmh_server.ocr.Service;
 import com.example.shinhan_hmh_server.ocr.domain.BusinessEntity;
 import com.example.shinhan_hmh_server.ocr.dto.BusinessResponseDto;
 import com.example.shinhan_hmh_server.ocr.dto.BusinessUpdateRequestDto;
+import com.example.shinhan_hmh_server.ocr.dto.BusinessUpdateResponseDto;
 import com.example.shinhan_hmh_server.ocr.repository.BusinessRepository;
 import com.example.shinhan_hmh_server.profile.domain.User;
 import com.example.shinhan_hmh_server.profile.repository.UserRepository;
@@ -186,11 +187,31 @@ public class OCRService {
     }
 
     @Transactional
-    public void updateBusiness(Long userId, Long businessId, BusinessUpdateRequestDto req) {
+    public BusinessUpdateResponseDto updateBusinessAndCheckDeliberation(
+            Long userId,
+            Long businessId,
+            BusinessUpdateRequestDto req
+    ) {
         BusinessEntity entity = businessRepository.findByBizIdAndUserUserId(businessId, userId)
                 .orElseThrow(() -> new IllegalArgumentException("해당 유저의 사업체를 찾을 수 없습니다."));
 
         entity.updateFrom(req);
+
+        boolean deliberation = isDeliberationRequired(req.getBiz_type(), req.getBiz_subtype());
+
+        return new BusinessUpdateResponseDto(deliberation);
+    }
+
+    private boolean isDeliberationRequired(String bizType, String bizSubtype) {
+        if (bizType == null && bizSubtype == null) return false;
+
+        // 예: 대분류로 판단
+        List<String> deliberationBizTypes = List.of("의료업", "유흥업", "약국", "총포류판매업");
+
+        // 예: 소분류로도 별도 체크 가능
+        List<String> deliberationBizSubtypes = List.of("성형외과", "정신과", "안마시술소");
+
+        return deliberationBizTypes.contains(bizType) || deliberationBizSubtypes.contains(bizSubtype);
     }
 
 }
