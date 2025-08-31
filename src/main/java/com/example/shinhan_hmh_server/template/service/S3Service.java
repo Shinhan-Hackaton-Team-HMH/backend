@@ -1,11 +1,13 @@
 package com.example.shinhan_hmh_server.template.service;
 
+import com.example.shinhan_hmh_server.global.util.IdObfuscator;
 import com.example.shinhan_hmh_server.profile.domain.User;
 import com.example.shinhan_hmh_server.profile.repository.UserRepository;
 import com.example.shinhan_hmh_server.template.domain.TemplateImageEntity;
 import com.example.shinhan_hmh_server.template.dto.ImageRequestDto;
 import com.example.shinhan_hmh_server.template.dto.ImageResponseDto;
 import com.example.shinhan_hmh_server.template.dto.TemplateImageRequestDto;
+import com.example.shinhan_hmh_server.template.dto.VideoTemplateRequestDto;
 import com.example.shinhan_hmh_server.template.repository.TemplateRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
@@ -17,7 +19,6 @@ import software.amazon.awssdk.services.s3.model.GetUrlRequest;
 import software.amazon.awssdk.services.s3.model.PutObjectRequest;
 
 import java.io.IOException;
-import java.io.InputStream;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
@@ -28,8 +29,9 @@ import java.util.UUID;
 public class S3Service {
 
     private final S3Client s3Client;
+    private final IdObfuscator idObfuscator;
     private final UserRepository userRepository;
-    private final TemplateRepository imageRepository;
+    private final TemplateRepository templateRepository;
     private final PythonSyncService pythonSyncService;
 
     public List<ImageResponseDto> uploadAndSave(Long userId, Long videoTemplateId, List<MultipartFile> files) {
@@ -50,12 +52,12 @@ public class S3Service {
             entity.setUser(user);
             entity.setVideoTemplate(videoTemplateId);
             entity.setImageTemplate(Long.valueOf(i));
-            entity.setUrl(imageUrl);
+            entity.setImgUrl(imageUrl);
 
-            imageRepository.save(entity);
+            templateRepository.save(entity);
 
             result.add(new ImageResponseDto(
-                    entity.getUrl(),
+                    entity.getImgUrl(),
                     entity.getImageTemplate()
             ));
         }
@@ -99,18 +101,20 @@ public class S3Service {
     }
 
     @Transactional
-    public String updateAdTexts(Long userId, Long videoTemplateId, List<ImageRequestDto> images) {
+    public String updateAdTexts(String userId, Long videoTemplateId, List<ImageRequestDto> images) {
         List<TemplateImageRequestDto> templateList = new ArrayList<>();
+        long decodedUserId = idObfuscator.decode(userId);
+
 
         for (ImageRequestDto item : images) {
-            imageRepository.findByUserUserIdAndVideoTemplateAndImageTemplate(
-                    userId, videoTemplateId, item.getImageTemplate()
+            templateRepository.findByUserUserIdAndVideoTemplateAndImageTemplate(
+                    decodedUserId, videoTemplateId, item.getImageTemplate()
             ).ifPresent(entity -> {
                 entity.setText1(item.getText1());
                 entity.setText2(item.getText2());
                 entity.setText3(item.getText3());
 
-                imageRepository.save(entity);
+                templateRepository.save(entity);
 
                 templateList.add(new TemplateImageRequestDto(
                         userId,
@@ -119,38 +123,18 @@ public class S3Service {
                         entity.getText1(),
                         entity.getText2(),
                         entity.getText3(),
-                        entity.getUrl()
+                        entity.getViduUrl()
                 ));
             });
         }
 
-        return pythonSyncService.sendTemplateImages(templateList);
+        String bgUrl = images.get(0).getImgUrl();
+
+        VideoTemplateRequestDto requestDto = new VideoTemplateRequestDto(bgUrl, templateList);
+
+        pythonSyncService.sendTemplateImages(requestDto);
+
+        return null;
     }
-
-    public String upload(InputStream inputStream, String fileName, String contentType) {
-        try {
-            byte[] bytes = inputStream.readAllBytes();
-
-            PutObjectRequest putObjectRequest = PutObjectRequest.builder()
-                    .bucket("shinhan-hmh-files")
-                    .key(fileName)
-                    .contentType(contentType)
-                    .build();
-
-            s3Client.putObject(putObjectRequest, RequestBody.fromBytes(bytes));
-
-            GetUrlRequest getUrlRequest = GetUrlRequest.builder()
-                    .bucket("shinhan-hmh-files")
-                    .key(fileName)
-                    .build();
-
-            return s3Client.utilities().getUrl(getUrlRequest).toString();
-
-        } catch (IOException e) {
-            throw new RuntimeException("S3 업로드 중 오류 발생", e);
-        }
-    }
-
-
 
 }

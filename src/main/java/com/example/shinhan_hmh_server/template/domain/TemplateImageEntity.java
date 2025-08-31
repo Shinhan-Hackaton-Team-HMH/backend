@@ -34,6 +34,12 @@ public class TemplateImageEntity{
     @Column(name = "text3")
     private String text3;
 
+    @Column(name = "task_id")
+    private String taskId;
+
     @Column(length = 1024)
-    private String url;
+    private String imgUrl;  // 이미지 url
+
+    @Column(name = "vidu_url", length = 1024)
+    private String viduUrl; // vidu url
 }

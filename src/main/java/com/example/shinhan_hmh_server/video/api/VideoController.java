@@ -2,9 +2,12 @@ package com.example.shinhan_hmh_server.video.api;
 
 import com.example.shinhan_hmh_server.global.ApiResponse;
 import com.example.shinhan_hmh_server.global.util.IdObfuscator;
+import com.example.shinhan_hmh_server.video.dto.VideoCompleteResponseDto;
 import com.example.shinhan_hmh_server.video.dto.VideoResponseDto;
 import com.example.shinhan_hmh_server.video.service.GCSService;
+import com.example.shinhan_hmh_server.video.service.TemplateVideoService;
 import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
@@ -19,24 +22,51 @@ public class VideoController {
 
     private final GCSService gcsService;
     private final IdObfuscator idObfuscator;
+    private final TemplateVideoService templateVideoService;
 
+    // python -> Spring에서 사용
     @Operation(summary = "영상 업로드", description = "영상 GCS에 업로드 후 url로 반환")
-    @PostMapping("/upload/{type}/{userId}")
+    @PostMapping("/upload/{userId}")
     public ResponseEntity<ApiResponse<VideoResponseDto>> uploadVideo(
             @RequestParam("file") MultipartFile file,
-            @PathVariable String userId,
-            @PathVariable String type)
+            @PathVariable String userId)
     {
         long decodedUserId = idObfuscator.decode(userId);
 
         try {
-            String videoUrl = gcsService.uploadAndSave(file, decodedUserId, type);
+            String videoUrl = gcsService.uploadAndSave(file, decodedUserId);
             ApiResponse<VideoResponseDto> response = new ApiResponse<>("video 업로드 성공", new VideoResponseDto(videoUrl));
             return ResponseEntity.ok(response);
         } catch (Exception e) {
             return ResponseEntity.badRequest().body(new ApiResponse<>("에러 메시지", null));
         }
     }
+
+    // 영상 업로드 되었는지 확인하는 컨트롤러
+    @GetMapping("/{business}/{templateId}/{userId}")
+    public ResponseEntity<ApiResponse<VideoCompleteResponseDto>> checkVideoCompleted(
+            @PathVariable("business") Long businessId,
+            @PathVariable("templateId") Long templateId,
+            @PathVariable String userId
+    ) {
+        long decodedUserId = idObfuscator.decode(userId);
+        VideoCompleteResponseDto dto = templateVideoService.checkVideoCompleted(businessId, templateId, decodedUserId);
+        return ResponseEntity.ok(new ApiResponse<>("success", dto));
+    }
+
+    // 만들어진 영상 url 보내주는 api
+    @GetMapping("/url/{templateId}/{userId}")
+    public ResponseEntity<ApiResponse<VideoResponseDto>> sendVideoUrl(
+            @PathVariable("templateId") Long templateId,
+            @PathVariable String userId
+    ) {
+        long decodedUserId = idObfuscator.decode(userId);
+
+        VideoResponseDto dto = templateVideoService.getVideoUrl(templateId, decodedUserId);
+
+        return ResponseEntity.ok(new ApiResponse<>("success", dto));
+    }
+
 }
 
 

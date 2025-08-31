@@ -1,5 +1,6 @@
 package com.example.shinhan_hmh_server.video.domain;
 
+import com.example.shinhan_hmh_server.ocr.domain.BusinessEntity;
 import com.example.shinhan_hmh_server.profile.domain.User;
 import jakarta.persistence.*;
 import lombok.Data;
@@ -18,5 +19,11 @@ public class TemplateVideoEntity{
     private User user;
 
     @Column(length = 1024)
-    private String url;
+    private String url; // 광고 영상 Url
+
+    private Long cnt;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "biz_id")
+    private BusinessEntity business;
 }

@@ -8,7 +8,7 @@ import lombok.Data;
 @AllArgsConstructor
 public class ImageResponseDto {
     @Schema(description = "이미지 url")
-    private String url;
+    private String ImgUrl;
 
     @Schema(description = "비디오 템플릿")
     private Long imageTemplate;
