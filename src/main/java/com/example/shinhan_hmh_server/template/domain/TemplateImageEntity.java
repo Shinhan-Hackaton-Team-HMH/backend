@@ -42,7 +42,4 @@ public class TemplateImageEntity{
 
     @Column(name = "vidu_url", length = 1024)
     private String viduUrl; // vidu url
-
-//    @Column(name = "video_url", length = 1024)
-//    private String videoUrl;
 }
