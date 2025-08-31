@@ -25,7 +25,7 @@ public class VideoController {
     private final TemplateVideoService templateVideoService;
 
     // python -> Spring에서 사용
-    @Operation(summary = "영상 업로드", description = "영상 GCS에 업로드 후 url로 반환")
+    @Operation(summary = "영상 업로드", description = "백엔드가 사용")
     @PostMapping("/upload/{userId}")
     public ResponseEntity<ApiResponse<VideoResponseDto>> uploadVideo(
             @RequestParam("file") MultipartFile file,
@@ -43,6 +43,7 @@ public class VideoController {
     }
 
     // 영상 업로드 되었는지 확인하는 컨트롤러
+    @Operation(summary = "영상 제작 완료 여부")
     @GetMapping("/{business}/{templateId}/{userId}")
     public ResponseEntity<ApiResponse<VideoCompleteResponseDto>> checkVideoCompleted(
             @PathVariable("business") Long businessId,
@@ -55,6 +56,7 @@ public class VideoController {
     }
 
     // 만들어진 영상 url 보내주는 api
+    @Operation(summary = "영상 url 반환")
     @GetMapping("/url/{templateId}/{userId}")
     public ResponseEntity<ApiResponse<VideoResponseDto>> sendVideoUrl(
             @PathVariable("templateId") Long templateId,
@@ -65,6 +67,15 @@ public class VideoController {
         VideoResponseDto dto = templateVideoService.getVideoUrl(templateId, decodedUserId);
 
         return ResponseEntity.ok(new ApiResponse<>("success", dto));
+    }
+
+    @Operation(summary = "광고영상 count")
+    @GetMapping("/cnt/{templateId}")
+    public ResponseEntity<ApiResponse<Void>> countVideo(
+            @PathVariable("templateId") Long templateId
+    ) {
+        VideoResponseDto dto = templateVideoService.increaseCountByTemplateId(templateId);
+        return ResponseEntity.ok(new ApiResponse<>("success", null));
     }
 
 }

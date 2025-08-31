@@ -21,6 +21,7 @@ public class TemplateVideoEntity{
     @Column(length = 1024)
     private String url; // 광고 영상 Url
 
+    @Column(columnDefinition = "bigint default 0")
     private Long cnt;
 
     @ManyToOne(fetch = FetchType.LAZY)
