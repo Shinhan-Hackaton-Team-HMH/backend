@@ -12,7 +12,7 @@ import lombok.Setter;
 @AllArgsConstructor
 public class TemplateImageRequestDto {
 
-    private Long userId;
+    private String userId;
 
     private Long videoTemplate; // 영상 템플릿 번호
 
@@ -24,5 +24,5 @@ public class TemplateImageRequestDto {
 
     private String text3;
 
-    private String url;
+    private String viduUrl;
 }

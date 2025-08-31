@@ -39,25 +39,15 @@ public class TemplateController {
             @Parameter(description = "암호화된 유저 ID") @PathVariable String userId,
             @Parameter(description = "업로드할 이미지 파일들") @RequestPart("files") List<MultipartFile> files)
     {
-        for (MultipartFile file : files) {
-            log.info("파일 이름: {}, 사이즈: {}", file.getOriginalFilename(), file.getSize());
-        }
-
         long decodedUserId = idObfuscator.decode(userId);
-        log.info("복호화된 userId = {}", decodedUserId);
-
         List<ImageResponseDto> imageDtos = s3Service.uploadAndSave(decodedUserId, videoTemplateId, files);
-        log.info("uploadAndSave 성공적으로 끝남");
 
-        // 이미지 URL 목록을 Vidu 요청에 사용
         List<String> imageUrls = new ArrayList<>();
         for (ImageResponseDto dto : imageDtos) {
-            // getImgUrl()을 사용하여 이미지 URL을 가져옴
             imageUrls.add(dto.getImgUrl());
         }
 
         viduService.createVideoFromUploadedImagesAsync(decodedUserId, imageUrls);
-        log.info("비동기 요청성공");
 
         return ResponseEntity.ok(imageDtos);
     }
@@ -70,18 +60,11 @@ public class TemplateController {
             @Parameter(description = "암호화된 유저 ID") @PathVariable String userId,
             @Parameter(description = "url + 이미지 순서 + 광고문구") @RequestBody List<ImageRequestDto> request)
     {
-        long decodedUserId = idObfuscator.decode(userId);
 
-        String videoUrl = s3Service.updateAdTexts(decodedUserId, videoTemplateId, request);
+        s3Service.updateAdTexts(userId, videoTemplateId, request);
 
-        if (videoUrl != null) {
-            return ResponseEntity.ok(
-                    new ApiResponse<>("video 업로드 성공", new VideoResponseDto(videoUrl))
-            );
-        } else {
-            return ResponseEntity.status(500)
-                    .body(new ApiResponse<>("Flask 영상 생성/업로드 실패", null));
-        }
+        return ResponseEntity.ok(
+                new ApiResponse<>("요청 성공", null)  // videoUrl 즉시 반환 안 함
+        );
     }
-
 }

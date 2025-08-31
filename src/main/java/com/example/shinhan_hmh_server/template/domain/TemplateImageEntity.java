@@ -41,8 +41,8 @@ public class TemplateImageEntity{
     private String imgUrl;  // 이미지 url
 
     @Column(name = "vidu_url", length = 1024)
-    private String viduUrl; // 비디오 url
+    private String viduUrl; // vidu url
 
-    @Column(name = "video_url", length = 1024)
-    private String videoUrl;
+//    @Column(name = "video_url", length = 1024)
+//    private String videoUrl;
 }

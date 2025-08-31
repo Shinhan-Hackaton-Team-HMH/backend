@@ -1,16 +1,17 @@
 package com.example.shinhan_hmh_server.template.service;
 
 
-import com.example.shinhan_hmh_server.template.dto.TemplateImageRequestDto;
+import com.example.shinhan_hmh_server.template.dto.VideoTemplateRequestDto;
+import com.example.shinhan_hmh_server.video.dto.VideoResponseDto;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.*;
+import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Service;
 import org.springframework.web.client.RestTemplate;
 
-import java.util.List;
-import java.util.Map;
+import java.util.concurrent.CompletableFuture;
 
 @Slf4j
 @Service
@@ -20,38 +21,38 @@ public class PythonSyncService {
     @Value("${custom.python-server-url}")
     private String serverUrl;
 
-    public String sendTemplateImages(List<TemplateImageRequestDto> templates) {
+    private final RestTemplate restTemplate = new RestTemplate();
+
+    @Async
+    public CompletableFuture<String> sendTemplateImages(VideoTemplateRequestDto templates) {
         String pythonUrl = serverUrl + "/receive-images";
 
         HttpHeaders headers = new HttpHeaders();
         headers.setContentType(MediaType.APPLICATION_JSON);
 
-        HttpEntity<List<TemplateImageRequestDto>> requestEntity = new HttpEntity<>(templates, headers);
-        RestTemplate restTemplate = new RestTemplate();
+        HttpEntity<VideoTemplateRequestDto> requestEntity = new HttpEntity<>(templates, headers);
 
         try {
-            ResponseEntity<Map> response = restTemplate.postForEntity(
+            ResponseEntity<VideoResponseDto> response = restTemplate.exchange(
                     pythonUrl,
+                    HttpMethod.POST,
                     requestEntity,
-                    Map.class
+                    VideoResponseDto.class
             );
 
-            if (response.getStatusCode().is2xxSuccessful()) {
-                Map<String, Object> body = response.getBody();
-                if (body != null && body.containsKey("videoUrl")) {
-                    String videoUrl = (String) body.get("videoUrl");
-                    return videoUrl;
-                } else {
-                    log.warn("videoUrl 없음. 응답: {}", body);
-                }
+            if (response.getStatusCode().is2xxSuccessful() && response.getBody() != null) {
+                String videoUrl = response.getBody().getUrl();
+                log.info("[PythonSyncService] 응답 성공 videoUrl: {}", videoUrl);
+                return CompletableFuture.completedFuture(videoUrl);
             } else {
-                log.error("파이썬 서버 응답 실패: {}", response.getStatusCode());
+                log.warn("[PythonSyncService] 응답 실패  status: {}, body: {}",
+                        response.getStatusCode(), response.getBody());
             }
 
         } catch (Exception e) {
-            log.error("파이썬 서버 전송 실패", e);
+            log.error("[PythonSyncService] 파이썬 서버 통신 에러", e);
         }
 
-        return null;
+        return CompletableFuture.completedFuture(null);
     }
 }

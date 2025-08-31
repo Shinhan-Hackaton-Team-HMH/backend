@@ -1,13 +1,8 @@
 package com.example.shinhan_hmh_server.vidu.service;
 
-import com.example.shinhan_hmh_server.profile.domain.User;
-import com.example.shinhan_hmh_server.profile.repository.UserRepository;
 import com.example.shinhan_hmh_server.template.domain.TemplateImageEntity;
 import com.example.shinhan_hmh_server.template.repository.TemplateRepository;
-import com.example.shinhan_hmh_server.template.service.S3Service;
-import com.example.shinhan_hmh_server.vidu.domain.ViduEntity;
 import com.example.shinhan_hmh_server.vidu.dto.ViduRequestDto;
-import com.example.shinhan_hmh_server.vidu.repository.ViduRepository;
 import com.fasterxml.jackson.databind.JsonNode;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -21,14 +16,9 @@ import org.springframework.scheduling.annotation.EnableAsync;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.client.RestTemplate;
-import org.springframework.web.multipart.MultipartFile;
 
-import java.io.IOException;
-import java.io.InputStream;
-import java.net.URL;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
 
 @Slf4j
@@ -38,9 +28,7 @@ import java.util.concurrent.CompletableFuture;
 @RequiredArgsConstructor
 public class ViduService {
 
-    private final UserRepository userRepository;
     private final TemplateRepository templateRepository;
-    private final S3Service s3Service;
 
     private static final String VIDU_URL = "https://api.vidu.com/ent/v2/template2video";
     private final RestTemplate restTemplate;
@@ -126,6 +114,5 @@ public class ViduService {
         }
 
         log.info("S3에 비디오 업로드 완료 및 DB 저장: {}", viduUrl);
-
     }
 }

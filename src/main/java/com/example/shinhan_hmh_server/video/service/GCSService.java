@@ -2,12 +2,13 @@ package com.example.shinhan_hmh_server.video.service;
 
 import com.example.shinhan_hmh_server.profile.domain.User;
 import com.example.shinhan_hmh_server.profile.repository.UserRepository;
-import com.example.shinhan_hmh_server.video.domain.AiVideoEntity;
 import com.example.shinhan_hmh_server.video.domain.TemplateVideoEntity;
-import com.example.shinhan_hmh_server.video.repository.AiVideoRepository;
 import com.example.shinhan_hmh_server.video.repository.TemplateVideoRepository;
 import com.google.auth.oauth2.ServiceAccountCredentials;
-import com.google.cloud.storage.*;
+import com.google.cloud.storage.BlobId;
+import com.google.cloud.storage.BlobInfo;
+import com.google.cloud.storage.Storage;
+import com.google.cloud.storage.StorageOptions;
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
@@ -34,30 +35,17 @@ public class GCSService {
 
     private final UserRepository userRepository;
     private final TemplateVideoRepository templateVideoRepository;
-    private final AiVideoRepository aiVideoRepository;
 
-    public String uploadAndSave(MultipartFile file, Long userId, String type) throws Exception {
+    public String uploadAndSave(MultipartFile file, Long userId) throws Exception {
         String url = uploadToGCS(file);
 
         User user = userRepository.findById(userId)
                 .orElseThrow(() -> new IllegalArgumentException("User not found"));
 
-        switch (type.toLowerCase()) {
-            case "template" -> {
-                TemplateVideoEntity entity = new TemplateVideoEntity();
-                entity.setUser(user);
-                entity.setUrl(url);
-                templateVideoRepository.save(entity);
-            }
-            case "ai" -> {
-                AiVideoEntity entity = new AiVideoEntity();
-                entity.setUser(user);
-                entity.setUrl(url);
-                aiVideoRepository.save(entity);
-            }
-            default -> throw new IllegalArgumentException("지원하지 않는 type입니다. [template | ai]");
-        }
-
+        TemplateVideoEntity entity = new TemplateVideoEntity();
+        entity.setUser(user);
+        entity.setUrl(url);
+        templateVideoRepository.save(entity);
         return url;
     }
 

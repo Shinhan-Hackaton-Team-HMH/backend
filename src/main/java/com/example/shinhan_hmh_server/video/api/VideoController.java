@@ -30,7 +30,7 @@ public class VideoController {
         long decodedUserId = idObfuscator.decode(userId);
 
         try {
-            String videoUrl = gcsService.uploadAndSave(file, decodedUserId, type);
+            String videoUrl = gcsService.uploadAndSave(file, decodedUserId);
             ApiResponse<VideoResponseDto> response = new ApiResponse<>("video 업로드 성공", new VideoResponseDto(videoUrl));
             return ResponseEntity.ok(response);
         } catch (Exception e) {
