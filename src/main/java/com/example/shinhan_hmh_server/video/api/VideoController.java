@@ -69,7 +69,7 @@ public class VideoController {
         return ResponseEntity.ok(new ApiResponse<>("success", dto));
     }
 
-    @Operation(summary = "광고영상 count")
+    @Operation(summary = "광고영상 조회수 count")
     @GetMapping("/cnt/{templateId}")
     public ResponseEntity<ApiResponse<Void>> countVideo(
             @PathVariable("templateId") Long templateId

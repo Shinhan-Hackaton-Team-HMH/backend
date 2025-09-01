@@ -5,7 +5,6 @@ import com.example.shinhan_hmh_server.global.util.IdObfuscator;
 import com.example.shinhan_hmh_server.ocr.Service.OCRService;
 import com.example.shinhan_hmh_server.ocr.dto.BusinessResponseDto;
 import com.example.shinhan_hmh_server.ocr.dto.BusinessUpdateRequestDto;
-import com.example.shinhan_hmh_server.ocr.dto.BusinessUpdateResponseDto;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -56,7 +55,7 @@ public class BusinessController {
     // 사업자 등록증 재확인절차
     @Operation(summary = "사업자 등록증 2차")
     @PatchMapping("/businesses/{businessId}")
-    public ResponseEntity<ApiResponse<BusinessUpdateResponseDto>> updateBusiness(
+    public ResponseEntity<ApiResponse<Void>> updateBusiness(
             @Parameter(description = "사업자등록증") @PathVariable Long businessId,
             @Parameter(description = "암호화된 유저 ID") @RequestParam("userId") String userId,
             @RequestBody BusinessUpdateRequestDto request) {
@@ -64,15 +63,12 @@ public class BusinessController {
 
             long decodedUserId = idObfuscator.decode(userId);
 
-            BusinessUpdateResponseDto response = ocrService.updateBusinessAndCheckDeliberation(
-                    decodedUserId, businessId, request
-            );
+            ocrService.updateBusiness(decodedUserId, businessId, request);
 
-            return ResponseEntity.ok(new ApiResponse<>("저장 성공", response));
+            return ResponseEntity.ok(new ApiResponse<>("저장 성공", null));
         } catch (Exception e) {
             log.error("사업자 등록증 업데이트 실패", e);
             return ResponseEntity.internalServerError().body(new ApiResponse<>("저장 실패", null));
         }
     }
-
 }

@@ -4,9 +4,11 @@ import com.fasterxml.jackson.annotation.JsonInclude;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
+import lombok.Setter;
 import lombok.ToString;
 
 @Getter
+@Setter
 @ToString
 @NoArgsConstructor
 @JsonInclude(JsonInclude.Include.ALWAYS)
@@ -33,30 +35,6 @@ public class BusinessResponseDto {
 
     @Schema(description = "업종 소분류")
     private String biz_subtype;
-
-    public void setBiz_number(String biz_number) {
-        this.biz_number = biz_number;
-    }
-
-    public void setBiz_name(String biz_name) {
-        this.biz_name = biz_name;
-    }
-
-    public void setOwner_name(String owner_name) {
-        this.owner_name = owner_name;
-    }
-
-    public void setAddress(String address) {
-        this.address = address;
-    }
-
-    public void setBiz_type(String biz_type) {
-        this.biz_type = biz_type;
-    }
-
-    public void setBiz_subtype(String biz_subtype) {
-        this.biz_subtype = biz_subtype;
-    }
 
     public BusinessResponseDto(Long biz_id, String biz_number, String biz_name,
                                String owner_name, String address,
