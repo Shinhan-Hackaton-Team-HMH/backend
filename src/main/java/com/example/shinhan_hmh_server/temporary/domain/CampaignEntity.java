@@ -3,14 +3,10 @@ package com.example.shinhan_hmh_server.temporary.domain;
 import com.example.shinhan_hmh_server.ocr.domain.BusinessEntity;
 import jakarta.persistence.*;
 import lombok.Data;
-import lombok.Getter;
-import lombok.Setter;
 
 import java.time.LocalDate;
 
 @Data
-@Getter
-@Setter
 @Entity
 @Table(name = "campaign")
 public class CampaignEntity {

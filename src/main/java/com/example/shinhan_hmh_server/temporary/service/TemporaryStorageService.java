@@ -6,20 +6,28 @@ import com.example.shinhan_hmh_server.ocr.domain.BusinessEntity;
 import com.example.shinhan_hmh_server.ocr.dto.BusinessUpdateRequestDto;
 import com.example.shinhan_hmh_server.ocr.repository.BusinessRepository;
 import com.example.shinhan_hmh_server.profile.domain.User;
+import com.example.shinhan_hmh_server.temporary.domain.CampaignBudgetEntity;
 import com.example.shinhan_hmh_server.temporary.domain.CampaignEntity;
-import com.example.shinhan_hmh_server.temporary.dto.CampaignRequestDto;
-import com.example.shinhan_hmh_server.temporary.dto.CampaignResponseDto;
+import com.example.shinhan_hmh_server.temporary.domain.NaverPlaceEntity;
+import com.example.shinhan_hmh_server.temporary.dto.*;
+import com.example.shinhan_hmh_server.temporary.repository.CampaignBudgetRepository;
 import com.example.shinhan_hmh_server.temporary.repository.CampaignRepository;
+import com.example.shinhan_hmh_server.temporary.repository.NaverPlaceRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.List;
+
 @Service
+@Transactional
 @RequiredArgsConstructor
 public class TemporaryStorageService {
 
     private final BusinessRepository businessRepository;
     private final CampaignRepository campaignRepository;
+    private final NaverPlaceRepository naverPlaceRepository;
+    private final CampaignBudgetRepository campaignBudgetRepository;
     private final IdObfuscator idObfuscator;
 
     // 1단계 사업자 등록증 단계까지 완료한 사람
@@ -39,8 +47,7 @@ public class TemporaryStorageService {
         }};
     }
 
-    // 2단계 광고 청약 데이터 보내기
-    @Transactional
+    // 2단계 광고 청약 데이터 받기
     public void createCampaign(Long businessId, CampaignRequestDto req) {
         BusinessEntity biz = businessRepository.findById(businessId)
                 .orElseThrow(() -> new IllegalArgumentException("사업자 정보를 찾을 수 없습니다. bizId=" + businessId));
@@ -72,6 +79,57 @@ public class TemporaryStorageService {
                 .startDate(e.getStartDate())
                 .endDate(e.getEndDate())
                 .budget(e.getBudget())
+                .build();
+    }
+
+    // 3단계 광고 예산 데이터 받기
+    public void createCampaignBudget(Long campaignId, List<CampaignBudgetRequestDto> requests) {
+        CampaignEntity campaign = campaignRepository.findById(campaignId)
+                .orElseThrow(() -> new IllegalArgumentException("캠페인 정보 없음: id=" + campaignId));
+
+        for (CampaignBudgetRequestDto req : requests) {
+            CampaignBudgetEntity c = new CampaignBudgetEntity();
+            c.setCampaign(campaign);
+            c.setDeviceType(req.getDeviceType());
+            c.setDeviceCount(req.getDeviceCount());
+            c.setExposureTimeSlots(req.getExposureTimeSlots());
+            c.setExposureCount(req.getExposureCount());
+            c.setCampaignBudget(req.getCampaignBudget());
+            c.setPremium(req.isPremium());
+
+            campaignBudgetRepository.save(c);
+        }
+
+        User user = campaign.getBusiness().getUser();
+        user.setProgressStep(AdvertisingProgressStep.BUDGET_ALLOCATED);
+    }
+
+    // 4단계 네이버 플레이스 데이터 받기
+    public void createNaverPlace(Long campaignId, NaverPlaceRequestDto req){
+        CampaignEntity campaign = campaignRepository.findById(campaignId)
+                .orElseThrow(() -> new IllegalArgumentException("캠페인 없음: id=" + campaignId));
+
+        NaverPlaceEntity c = new NaverPlaceEntity();
+        c.setNaverPlaceUrl(req.getNaverPlaceUrl());
+        c.setKeyword(req.getKeyword());
+        c.setDescription(req.getDescription());
+        c.setCampaign(campaign);
+
+        naverPlaceRepository.save(c);
+
+        User user = campaign.getBusiness().getUser();
+        user.setProgressStep(AdvertisingProgressStep.MEDIA_UPLOADED);
+    }
+
+    // 4단계 네이버플레이스까지 완료한 사람
+    public NaverPlaceResponseDto getNaverPlaceData(Long campaignId) {
+        NaverPlaceEntity place = naverPlaceRepository.findByCampaignId(campaignId)
+                .orElseThrow(() -> new IllegalArgumentException("네이버 플레이스 정보 없음: campaignId=" + campaignId));
+
+        return  NaverPlaceResponseDto.builder()
+                .naverPlaceUrl(place.getNaverPlaceUrl())
+                .keyword(place.getKeyword())
+                .description(place.getDescription())
                 .build();
     }
 }
