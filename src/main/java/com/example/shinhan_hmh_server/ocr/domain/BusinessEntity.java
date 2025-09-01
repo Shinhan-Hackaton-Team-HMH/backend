@@ -3,7 +3,11 @@ package com.example.shinhan_hmh_server.ocr.domain;
 
 import com.example.shinhan_hmh_server.ocr.dto.BusinessUpdateRequestDto;
 import com.example.shinhan_hmh_server.profile.domain.User;
+import com.example.shinhan_hmh_server.temporary.domain.CampaignEntity;
 import jakarta.persistence.*;
+
+import java.util.ArrayList;
+import java.util.List;
 import lombok.Getter;
 import lombok.Setter;
 
@@ -36,6 +40,9 @@ public class BusinessEntity {
     private String biz_type; // 업종 대분류
 
     private String biz_subtype; // 업종 소분류
+
+    @OneToMany(mappedBy = "business", cascade = CascadeType.ALL, orphanRemoval = true)
+    private List<CampaignEntity> campaigns = new ArrayList<>();
 
     public void updateFrom(BusinessUpdateRequestDto req) {
         this.biz_number = req.getBiz_number();

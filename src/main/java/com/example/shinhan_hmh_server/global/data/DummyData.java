@@ -11,6 +11,8 @@ import org.springframework.context.event.EventListener;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 
+import static com.example.shinhan_hmh_server.common.AdvertisingProgressStep.NOT_STARTED;
+
 @Slf4j
 @Component
 @Profile("local")
@@ -26,6 +28,7 @@ public class DummyData {
         User user = User.builder()
                 .kakaoId(1111L)
                 .profileNickname("홍길동")
+                .progressStep(NOT_STARTED)
                 .build();
 
         userRepository.save(user);
@@ -33,6 +36,7 @@ public class DummyData {
         User user2 = User.builder()
                 .kakaoId(2222L)
                 .profileNickname("지니")
+                .progressStep(NOT_STARTED)
                 .build();
 
         userRepository.save(user2);

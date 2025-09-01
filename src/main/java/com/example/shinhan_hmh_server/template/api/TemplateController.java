@@ -63,8 +63,6 @@ public class TemplateController {
 
         s3Service.updateAdTexts(userId, videoTemplateId, request);
 
-        return ResponseEntity.ok(
-                new ApiResponse<>("요청 성공", null)  // videoUrl 즉시 반환 안 함
-        );
+        return ResponseEntity.ok(new ApiResponse<>("요청 성공", null));
     }
 }
