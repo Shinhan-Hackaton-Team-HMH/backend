@@ -1,5 +1,7 @@
 package com.example.shinhan_hmh_server.profile.domain;
 
+import com.example.shinhan_hmh_server.common.AdvertisingProgressStep;
+import com.example.shinhan_hmh_server.ocr.domain.BusinessEntity;
 import jakarta.persistence.*;
 import lombok.*;
 
@@ -22,5 +24,12 @@ public class User {
 
     @Column(name = "profile_nickname")
     private String profileNickname; // kakao 닉네임
+
+    @Column(name = "progress_step")
+    @Enumerated(EnumType.STRING)
+    private AdvertisingProgressStep progressStep; // 임시저장 ENUM 값
+
+    @OneToOne(mappedBy = "user", fetch = FetchType.LAZY)
+    private BusinessEntity business;
 }
 

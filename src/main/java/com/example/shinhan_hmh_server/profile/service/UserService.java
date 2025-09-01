@@ -1,6 +1,9 @@
 package com.example.shinhan_hmh_server.profile.service;
 
+import com.example.shinhan_hmh_server.global.util.IdObfuscator;
+import com.example.shinhan_hmh_server.ocr.repository.BusinessRepository;
 import com.example.shinhan_hmh_server.profile.domain.User;
+import com.example.shinhan_hmh_server.profile.dto.KakaoLoginResponse;
 import com.example.shinhan_hmh_server.profile.dto.KakaoUserInfoResponseDto;
 import com.example.shinhan_hmh_server.profile.repository.UserRepository;
 import lombok.RequiredArgsConstructor;
@@ -8,28 +11,29 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import static com.example.shinhan_hmh_server.common.AdvertisingProgressStep.NOT_STARTED;
+
 @Slf4j
 @Service
 @RequiredArgsConstructor
 public class UserService {
 
     private final UserRepository userRepository;
+    private final BusinessRepository businessRepository; // ★추가
+    private final IdObfuscator idObfuscator;
 
     @Transactional
-    public User saveOrLogin(KakaoUserInfoResponseDto userInfo) {
+    public KakaoLoginResponse saveOrLogin(KakaoUserInfoResponseDto userInfo) {
         log.info("[saveOrLogin 접속] - userInfo: {}", userInfo);
 
         Long kakaoId = userInfo.getUserId();
-
         String nickname = (userInfo.getProperties() != null)
                 ? userInfo.getProperties().getNickname()
                 : null;
 
         log.info("[saveOrLogin] 추출된 정보 - kakaoId: {}, nickname: {}", kakaoId, nickname);
-        log.info("[saveOrLogin] 추출된 정보 - return 들어감");
 
-        // DB 조회
-        return userRepository.findByKakaoId(kakaoId)
+        User user = userRepository.findByKakaoId(kakaoId)
                 .map(u -> {
                     if (!nickname.equals(u.getProfileNickname())) {
                         u.setProfileNickname(nickname);
@@ -44,10 +48,19 @@ public class UserService {
                             User.builder()
                                     .kakaoId(kakaoId)
                                     .profileNickname(nickname)
+                                    .progressStep(NOT_STARTED)
                                     .build()
                     );
                     log.info("[saveOrLogin] 신규 사용자 저장 - {}", saved.getUserId());
                     return saved;
                 });
+
+        String publicId = idObfuscator.encode(user.getUserId());
+
+        Long bizId = businessRepository.findByUser(user)
+                .map(b -> b.getBizId())
+                .orElse(null);
+
+        return new KakaoLoginResponse(publicId, user.getProgressStep(), bizId);
     }
 }
