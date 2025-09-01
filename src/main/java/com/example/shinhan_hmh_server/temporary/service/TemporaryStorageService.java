@@ -6,6 +6,7 @@ import com.example.shinhan_hmh_server.ocr.domain.BusinessEntity;
 import com.example.shinhan_hmh_server.ocr.dto.BusinessUpdateRequestDto;
 import com.example.shinhan_hmh_server.ocr.repository.BusinessRepository;
 import com.example.shinhan_hmh_server.profile.domain.User;
+import com.example.shinhan_hmh_server.profile.repository.UserRepository;
 import com.example.shinhan_hmh_server.temporary.domain.CampaignBudgetEntity;
 import com.example.shinhan_hmh_server.temporary.domain.CampaignEntity;
 import com.example.shinhan_hmh_server.temporary.domain.NaverPlaceEntity;
@@ -24,6 +25,7 @@ import java.util.List;
 @RequiredArgsConstructor
 public class TemporaryStorageService {
 
+    private final UserRepository userRepository;
     private final BusinessRepository businessRepository;
     private final CampaignRepository campaignRepository;
     private final NaverPlaceRepository naverPlaceRepository;
@@ -131,5 +133,16 @@ public class TemporaryStorageService {
                 .keyword(place.getKeyword())
                 .description(place.getDescription())
                 .build();
+    }
+
+    //6단계
+    public void updateProgressToBroadcast(Long campaignId) {
+        CampaignEntity campaign = campaignRepository.findById(campaignId)
+                .orElseThrow(() -> new IllegalArgumentException("캠페인 정보 없음: id=" + campaignId));
+
+        User user = campaign.getBusiness().getUser(); // 조인 구조상 이렇게 타고 올라감
+        user.setProgressStep(AdvertisingProgressStep.AD_BROADCAST);
+
+        userRepository.save(user);
     }
 }

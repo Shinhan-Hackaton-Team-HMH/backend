@@ -1,5 +1,6 @@
 package com.example.shinhan_hmh_server.template.service;
 
+import com.example.shinhan_hmh_server.common.AdvertisingProgressStep;
 import com.example.shinhan_hmh_server.global.util.IdObfuscator;
 import com.example.shinhan_hmh_server.profile.domain.User;
 import com.example.shinhan_hmh_server.profile.repository.UserRepository;
@@ -105,6 +106,10 @@ public class S3Service {
         List<TemplateImageRequestDto> templateList = new ArrayList<>();
         long decodedUserId = idObfuscator.decode(userId);
 
+        User user = userRepository.findById(decodedUserId)
+                .orElseThrow(() -> new IllegalArgumentException("사용자 없음: id=" + decodedUserId));
+        user.setProgressStep(AdvertisingProgressStep.REVIEW_APPROVED);
+        userRepository.save(user);
 
         for (ImageRequestDto item : images) {
             templateRepository.findByUserUserIdAndVideoTemplateAndImageTemplate(

@@ -78,4 +78,13 @@ public class TemporaryController {
         return ApiResponse.success(dto);
     }
 
+    @Operation(summary = "AdvertisingProgressStep = AD_BROADCAST", description = "6단계. 집행")
+    @GetMapping("/campaign/broadcast/{campaignId}")
+    public ResponseEntity<ApiResponse<?>> AdBroadcast(
+            @Parameter(description = "캠페인 ID") @PathVariable Long campaignId
+    ) {
+        temporaryStorageService.updateProgressToBroadcast(campaignId);
+        return ResponseEntity.ok(new ApiResponse<>("success", null));
+    }
+
 }
