@@ -47,7 +47,7 @@ public class TemplateController {
             imageUrls.add(dto.getImgUrl());
         }
 
-        viduService.createVideoFromUploadedImagesAsync(decodedUserId, imageUrls);
+        viduService.createVideoFromUploadedImagesAsync(decodedUserId,videoTemplateId, imageUrls);
 
         return ResponseEntity.ok(imageDtos);
     }

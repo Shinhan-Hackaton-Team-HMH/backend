@@ -76,6 +76,7 @@ public class TemporaryStorageService {
                 .orElseThrow(() -> new IllegalArgumentException("해당 사용자의 사업자 정보가 존재하지 않습니다."));
 
         return CampaignResponseDto.builder()
+                .campaignId(e.getId())
                 .cityProvince(e.getCityProvince())
                 .cityCountryDistrict(e.getCityCountryDistrict())
                 .startDate(e.getStartDate())

@@ -47,9 +47,9 @@ public class VideoController {
     @Operation(summary = "영상 제작 완료 여부")
     @GetMapping("/{business}/{templateId}/{userId}")
     public ResponseEntity<ApiResponse<VideoCompleteResponseDto>> checkVideoCompleted(
-            @PathVariable("business") Long businessId,
-            @PathVariable("templateId") Long templateId,
-            @PathVariable String userId
+            @Parameter(description = "사업자등록증")  @PathVariable("business") Long businessId,
+            @Parameter(description = "광고 영상 ID")  @PathVariable("templateId") Long templateId,
+            @Parameter(description = "암호화된 유저 ID")  @PathVariable String userId
     ) {
         long decodedUserId = idObfuscator.decode(userId);
         VideoCompleteResponseDto dto = templateVideoService.checkVideoCompleted(businessId, templateId, decodedUserId);
@@ -60,8 +60,8 @@ public class VideoController {
     @Operation(summary = "영상 url 반환")
     @GetMapping("/url/{templateId}/{userId}")
     public ResponseEntity<ApiResponse<VideoResponseDto>> sendVideoUrl(
-            @PathVariable("templateId") Long templateId,
-            @PathVariable String userId
+            @Parameter(description = "광고 영상 ID") @PathVariable("templateId") Long templateId,
+            @Parameter(description = "암호화된 유저 ID") @PathVariable String userId
     ) {
         long decodedUserId = idObfuscator.decode(userId);
 
@@ -73,9 +73,9 @@ public class VideoController {
     @Operation(summary = "광고영상 조회수 count")
     @GetMapping("/cnt/{templateId}")
     public ResponseEntity<ApiResponse<Void>> countVideo(
-            @PathVariable("templateId") Long templateId
+            @Parameter(description = "광고 영상 ID") @PathVariable("templateId") Long templateId
     ) {
-        VideoResponseDto dto = templateVideoService.increaseCountByTemplateId(templateId);
+        templateVideoService.increaseCountByTemplateId(templateId);
         return ResponseEntity.ok(new ApiResponse<>("success", null));
     }
 

@@ -48,6 +48,7 @@ public class GCSService {
         BusinessEntity business = businessRepository.findById(bizId)
                 .orElseThrow(() -> new IllegalArgumentException("User not found"));
 
+
         TemplateVideoEntity entity = new TemplateVideoEntity();
         entity.setUser(user);
         entity.setBusiness(business);
