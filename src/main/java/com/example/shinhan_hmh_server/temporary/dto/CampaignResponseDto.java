@@ -1,10 +1,11 @@
 package com.example.shinhan_hmh_server.temporary.dto;
 
 import com.example.shinhan_hmh_server.common.AdvertisingProgressStep;
-import com.fasterxml.jackson.annotation.JsonFormat;
-import lombok.*;
+import lombok.AllArgsConstructor;
+import lombok.Builder;
+import lombok.Getter;
 
-import java.time.LocalDate;
+import java.time.LocalDateTime;
 
 @Getter
 @Builder
@@ -19,11 +20,9 @@ public class CampaignResponseDto {
 
     private String cityCountryDistrict; // 시/군/구
 
-    @JsonFormat(pattern = "yyyy-MM-dd")
-    private LocalDate startDate;   // 시작일
+    private LocalDateTime startDate;   // 시작일
 
-    @JsonFormat(pattern = "yyyy-MM-dd")
-    private LocalDate endDate;     // 종료일
+    private LocalDateTime endDate;     // 종료일
 
     private int budget;    // 예산
 }

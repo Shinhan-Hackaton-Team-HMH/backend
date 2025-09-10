@@ -5,6 +5,7 @@ import lombok.AllArgsConstructor;
 import lombok.Data;
 
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 
 @Data
 @AllArgsConstructor
@@ -14,11 +15,11 @@ public class CampaignRequestDto {
 
     private String cityCountryDistrict; // 시/군/구
 
-    @JsonFormat(pattern = "yyyy-MM-dd")
-    private LocalDate startDate;   // 시작일
+    @JsonFormat(pattern = "yyyy-MM-dd'T'HH:mm:ss.SSS'Z'")
+    private LocalDateTime startDate;   // 시작일
 
-    @JsonFormat(pattern = "yyyy-MM-dd")
-    private LocalDate endDate;     // 종료일
+    @JsonFormat(pattern = "yyyy-MM-dd'T'HH:mm:ss.SSS'Z'")
+    private LocalDateTime endDate;     // 종료일
 
     private int budget;    // 예산
 }

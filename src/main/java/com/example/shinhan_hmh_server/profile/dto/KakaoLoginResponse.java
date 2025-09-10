@@ -10,4 +10,5 @@ public class KakaoLoginResponse {
     private String userId;
     private AdvertisingProgressStep progressStep;
     private Long bizId;
+    private Long campaignId;
 }

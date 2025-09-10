@@ -4,7 +4,7 @@ import com.example.shinhan_hmh_server.ocr.domain.BusinessEntity;
 import jakarta.persistence.*;
 import lombok.Data;
 
-import java.time.LocalDate;
+import java.time.LocalDateTime;
 
 @Data
 @Entity
@@ -20,9 +20,9 @@ public class CampaignEntity {
 
     private String cityCountryDistrict; // 시/군/구
 
-    private LocalDate startDate;   // 시작일
+    private LocalDateTime startDate;   // 시작일
 
-    private LocalDate endDate;     // 종료일
+    private LocalDateTime endDate;     // 종료일
 
     private int budget;    // 예산
 

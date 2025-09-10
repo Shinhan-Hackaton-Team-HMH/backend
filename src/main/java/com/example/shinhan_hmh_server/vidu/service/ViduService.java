@@ -47,7 +47,7 @@ public class ViduService {
         if (Long.valueOf(1L).equals(videoTemplateId)) {
             templates = List.of("zoom_in", "orbit_dolly_fast", "orbit_dolly_fast", "orbit_dolly_fast", "zoom_in");
         } else {
-            templates = List.of("orbit", "zoom_in", "zoom_in", "zoom_in", "orbit_dolly_fast");
+            templates = List.of("orbit", "orbit_dolly_fast", "zoom_in", "orbit", "orbit_dolly_fast");
         }
 
 //        List<String> prompts;

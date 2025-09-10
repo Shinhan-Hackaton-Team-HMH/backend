@@ -146,4 +146,25 @@ public class TemporaryStorageService {
 
         userRepository.save(user);
     }
+
+    public void AdvertisingProgressStepAlter(String userId, AdvertisingProgressStep progressStep) {
+        Long decodedUserId = idObfuscator.decode(userId);
+
+        User user = userRepository.findById(decodedUserId)
+                .orElseThrow(() -> new IllegalArgumentException("User not found: " + decodedUserId));
+
+        user.setProgressStep(progressStep);
+        // JPA 변경감지로 자동 flush
+    }
+
+    public AdvertisingResponseDto getAdvertisingProgressStep(String encryptedUserId){
+        Long decodedUserId = idObfuscator.decode(encryptedUserId);
+
+        User user = userRepository.findById(decodedUserId)
+                .orElseThrow(() -> new IllegalArgumentException("User not found: " + decodedUserId));
+
+        return AdvertisingResponseDto.builder()
+                .progressStep(user.getProgressStep())
+                .build();
+    }
 }

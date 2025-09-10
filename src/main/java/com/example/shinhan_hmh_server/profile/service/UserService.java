@@ -1,11 +1,13 @@
 package com.example.shinhan_hmh_server.profile.service;
 
 import com.example.shinhan_hmh_server.global.util.IdObfuscator;
+import com.example.shinhan_hmh_server.ocr.domain.BusinessEntity;
 import com.example.shinhan_hmh_server.ocr.repository.BusinessRepository;
 import com.example.shinhan_hmh_server.profile.domain.User;
 import com.example.shinhan_hmh_server.profile.dto.KakaoLoginResponse;
 import com.example.shinhan_hmh_server.profile.dto.KakaoUserInfoResponseDto;
 import com.example.shinhan_hmh_server.profile.repository.UserRepository;
+import com.example.shinhan_hmh_server.temporary.domain.CampaignEntity;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
@@ -57,10 +59,19 @@ public class UserService {
 
         String publicId = idObfuscator.encode(user.getUserId());
 
-        Long bizId = businessRepository.findByUser(user)
-                .map(b -> b.getBizId())
-                .orElse(null);
+        BusinessEntity business = businessRepository.findByUser(user).orElse(null);
 
-        return new KakaoLoginResponse(publicId, user.getProgressStep(), bizId);
+        Long bizId = (business != null) ? business.getBizId() : null;
+
+        Long campaignId = null;
+        if (business != null && business.getCampaigns() != null && !business.getCampaigns().isEmpty()) {
+            campaignId = business.getCampaigns()
+                    .stream()
+                    .max((c1, c2) -> c1.getStartDate().compareTo(c2.getStartDate()))
+                    .map(CampaignEntity::getId)
+                    .orElse(null);
+        }
+
+        return new KakaoLoginResponse(publicId, user.getProgressStep(), bizId, campaignId);
     }
 }
