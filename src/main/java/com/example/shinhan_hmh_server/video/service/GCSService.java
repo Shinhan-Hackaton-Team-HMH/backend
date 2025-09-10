@@ -1,5 +1,7 @@
 package com.example.shinhan_hmh_server.video.service;
 
+import com.example.shinhan_hmh_server.ocr.domain.BusinessEntity;
+import com.example.shinhan_hmh_server.ocr.repository.BusinessRepository;
 import com.example.shinhan_hmh_server.profile.domain.User;
 import com.example.shinhan_hmh_server.profile.repository.UserRepository;
 import com.example.shinhan_hmh_server.video.domain.TemplateVideoEntity;
@@ -24,6 +26,7 @@ import java.util.concurrent.TimeUnit;
 @RequiredArgsConstructor
 public class GCSService {
 
+    private final BusinessRepository businessRepository;
     @Value("${gcp.storage.bucket-name}")
     private String bucketName;
 
@@ -36,14 +39,19 @@ public class GCSService {
     private final UserRepository userRepository;
     private final TemplateVideoRepository templateVideoRepository;
 
-    public String uploadAndSave(MultipartFile file, Long userId) throws Exception {
+    public String uploadAndSave(MultipartFile file, Long bizId, Long userId) throws Exception {
         String url = uploadToGCS(file);
 
         User user = userRepository.findById(userId)
                 .orElseThrow(() -> new IllegalArgumentException("User not found"));
 
+        BusinessEntity business = businessRepository.findById(bizId)
+                .orElseThrow(() -> new IllegalArgumentException("User not found"));
+
+
         TemplateVideoEntity entity = new TemplateVideoEntity();
         entity.setUser(user);
+        entity.setBusiness(business);
         entity.setUrl(url);
         templateVideoRepository.save(entity);
         return url;

@@ -25,16 +25,17 @@ public class VideoController {
     private final TemplateVideoService templateVideoService;
 
     // python -> Spring에서 사용
-    @Operation(summary = "영상 업로드", description = "영상 GCS에 업로드 후 url로 반환")
-    @PostMapping("/upload/{userId}")
+    @Operation(summary = "영상 업로드", description = "백엔드가 사용")
+    @PostMapping("/upload/{bizId}/{userId}")
     public ResponseEntity<ApiResponse<VideoResponseDto>> uploadVideo(
             @RequestParam("file") MultipartFile file,
+            @PathVariable Long bizId,
             @PathVariable String userId)
     {
         long decodedUserId = idObfuscator.decode(userId);
 
         try {
-            String videoUrl = gcsService.uploadAndSave(file, decodedUserId);
+            String videoUrl = gcsService.uploadAndSave(file, bizId, decodedUserId);
             ApiResponse<VideoResponseDto> response = new ApiResponse<>("video 업로드 성공", new VideoResponseDto(videoUrl));
             return ResponseEntity.ok(response);
         } catch (Exception e) {
@@ -43,11 +44,12 @@ public class VideoController {
     }
 
     // 영상 업로드 되었는지 확인하는 컨트롤러
+    @Operation(summary = "영상 제작 완료 여부")
     @GetMapping("/{business}/{templateId}/{userId}")
     public ResponseEntity<ApiResponse<VideoCompleteResponseDto>> checkVideoCompleted(
-            @PathVariable("business") Long businessId,
-            @PathVariable("templateId") Long templateId,
-            @PathVariable String userId
+            @Parameter(description = "사업자등록증")  @PathVariable("business") Long businessId,
+            @Parameter(description = "광고 영상 ID")  @PathVariable("templateId") Long templateId,
+            @Parameter(description = "암호화된 유저 ID")  @PathVariable String userId
     ) {
         long decodedUserId = idObfuscator.decode(userId);
         VideoCompleteResponseDto dto = templateVideoService.checkVideoCompleted(businessId, templateId, decodedUserId);
@@ -55,16 +57,26 @@ public class VideoController {
     }
 
     // 만들어진 영상 url 보내주는 api
+    @Operation(summary = "영상 url 반환")
     @GetMapping("/url/{templateId}/{userId}")
     public ResponseEntity<ApiResponse<VideoResponseDto>> sendVideoUrl(
-            @PathVariable("templateId") Long templateId,
-            @PathVariable String userId
+            @Parameter(description = "광고 영상 ID") @PathVariable("templateId") Long templateId,
+            @Parameter(description = "암호화된 유저 ID") @PathVariable String userId
     ) {
         long decodedUserId = idObfuscator.decode(userId);
 
         VideoResponseDto dto = templateVideoService.getVideoUrl(templateId, decodedUserId);
 
         return ResponseEntity.ok(new ApiResponse<>("success", dto));
+    }
+
+    @Operation(summary = "광고영상 조회수 count")
+    @GetMapping("/cnt/{templateId}")
+    public ResponseEntity<ApiResponse<Void>> countVideo(
+            @Parameter(description = "광고 영상 ID") @PathVariable("templateId") Long templateId
+    ) {
+        templateVideoService.increaseCountByTemplateId(templateId);
+        return ResponseEntity.ok(new ApiResponse<>("success", null));
     }
 
 }

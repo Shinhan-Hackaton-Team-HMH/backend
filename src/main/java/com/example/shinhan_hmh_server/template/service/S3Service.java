@@ -1,6 +1,8 @@
 package com.example.shinhan_hmh_server.template.service;
 
+import com.example.shinhan_hmh_server.common.AdvertisingProgressStep;
 import com.example.shinhan_hmh_server.global.util.IdObfuscator;
+import com.example.shinhan_hmh_server.ocr.domain.BusinessEntity;
 import com.example.shinhan_hmh_server.profile.domain.User;
 import com.example.shinhan_hmh_server.profile.repository.UserRepository;
 import com.example.shinhan_hmh_server.template.domain.TemplateImageEntity;
@@ -105,6 +107,16 @@ public class S3Service {
         List<TemplateImageRequestDto> templateList = new ArrayList<>();
         long decodedUserId = idObfuscator.decode(userId);
 
+        User user = userRepository.findById(decodedUserId)
+                .orElseThrow(() -> new IllegalArgumentException("사용자 없음: id=" + decodedUserId));
+        user.setProgressStep(AdvertisingProgressStep.REVIEW_APPROVED);
+        userRepository.save(user);
+
+        BusinessEntity business = user.getBusiness();
+        if (business == null || business.getBizId() == null) {
+            throw new IllegalStateException("해당 사용자에 연결된 사업자(Business)가 없습니다. OCR 등록 먼저 진행하세요.");
+        }
+        Long bizId = business.getBizId();
 
         for (ImageRequestDto item : images) {
             templateRepository.findByUserUserIdAndVideoTemplateAndImageTemplate(
@@ -130,7 +142,7 @@ public class S3Service {
 
         String bgUrl = images.get(0).getImgUrl();
 
-        VideoTemplateRequestDto requestDto = new VideoTemplateRequestDto(bgUrl, templateList);
+        VideoTemplateRequestDto requestDto = new VideoTemplateRequestDto(bgUrl, bizId, templateList);
 
         pythonSyncService.sendTemplateImages(requestDto);
 

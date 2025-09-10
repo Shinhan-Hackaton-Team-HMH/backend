@@ -1,11 +1,7 @@
 package com.example.shinhan_hmh_server.profile.api;
 
-import com.example.shinhan_hmh_server.global.util.IdObfuscator;
-import com.example.shinhan_hmh_server.profile.domain.User;
 import com.example.shinhan_hmh_server.profile.dto.KakaoLoginResponse;
-import com.example.shinhan_hmh_server.profile.dto.KakaoUserInfoResponseDto;
 import com.example.shinhan_hmh_server.profile.service.KakaoService;
-import com.example.shinhan_hmh_server.profile.service.UserService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -26,33 +22,16 @@ import java.io.IOException;
 @Tag(name = "Kakao", description = "카카오")
 public class KakaoAuthController {
 
-    private final UserService userService;
     private final KakaoService kakaoService;
-    private final IdObfuscator idObfuscator;
-
 
     // 인가 코드를 이용해 토큰을 받고, 해당 토큰으로 사용자 정보를 이용하여 서비스에 회원가입
     @Operation(summary = "카카오로그인", description = "간편가입 & 로그인")
     @GetMapping("/callback/kakao")
     public ResponseEntity<KakaoLoginResponse> handleDirectCallback(
             @Parameter(description = "카카오 인가 code") @RequestParam("code") String code) throws IOException  {
-        log.info("/callback/kakao 접속");
 
-        // 인가 코드로 액세스 토큰 발급
-        String accessToken = kakaoService.getAccessTokenFromKakao(code);
-        log.info("엑세스 토큰 발급");
-
-        // 액세스 토큰으로 사용자 정보 조회
-        KakaoUserInfoResponseDto userInfo = kakaoService.getUserInfo(accessToken);
-        log.info("엑세스 토큰으로 사용자 정보 조회 성공");
-
-        // 사용자 정보 DB에 저장 or 로그인 처리
-        User user = userService.saveOrLogin(userInfo);
-        log.info("사용자 정보 DB 저장");
-
-        // user_id 암호화
-        String publicId = idObfuscator.encode(user.getUserId());
-        return ResponseEntity.ok(new KakaoLoginResponse(publicId));
+        KakaoLoginResponse response = kakaoService.loginWithKakao(code);
+        return ResponseEntity.ok(response);
     }
 
     @Operation(summary = "백엔드 카카오로그인 테스트", description = "code 받는 컨트롤러")

@@ -1,5 +1,8 @@
 package com.example.shinhan_hmh_server.profile.service;
 
+import com.example.shinhan_hmh_server.global.util.IdObfuscator;
+import com.example.shinhan_hmh_server.ocr.repository.BusinessRepository;
+import com.example.shinhan_hmh_server.profile.dto.KakaoLoginResponse;
 import com.example.shinhan_hmh_server.profile.dto.KakaoTokenResponseDto;
 import com.example.shinhan_hmh_server.profile.dto.KakaoUserInfoResponseDto;
 import io.netty.channel.ChannelOption;
@@ -23,18 +26,30 @@ import java.time.Duration;
 @Service
 public class KakaoService {
 
-    private final String clientId;
-    private final String redirectUri;
+    private final UserService userService;
+    private final IdObfuscator idObfuscator;
+    private final BusinessRepository businessRepository;
 
     private final WebClient kauthClient;
     private final WebClient kapiClient;
 
+    private final String clientId;
+    private final String redirectUri;
+
+
     public KakaoService(
+            UserService userService,
+            IdObfuscator idObfuscator,
+            BusinessRepository businessRepository,
+            WebClient.Builder webClientBuilder,
             @Value("${kakao.client_id}") String clientId,
             @Value("${kakao.redirect_uri}") String redirectUri
     ) {
+        this.userService = userService;
+        this.idObfuscator = idObfuscator;
         this.clientId = clientId;
         this.redirectUri = redirectUri;
+        this.businessRepository = businessRepository;
 
         HttpClient httpClient = HttpClient.create()
                 .option(ChannelOption.CONNECT_TIMEOUT_MILLIS, 5000)
@@ -45,17 +60,23 @@ public class KakaoService {
 
         ReactorClientHttpConnector connector = new ReactorClientHttpConnector(httpClient);
 
-        this.kauthClient = WebClient.builder()
-                .baseUrl("https://kauth.kakao.com")
+        this.kauthClient = webClientBuilder
                 .clientConnector(connector)
+                .baseUrl("https://kauth.kakao.com")
                 .defaultHeader(HttpHeaders.ACCEPT, MediaType.APPLICATION_JSON_VALUE)
                 .build();
 
-        this.kapiClient = WebClient.builder()
-                .baseUrl("https://kapi.kakao.com")
+        this.kapiClient = webClientBuilder
                 .clientConnector(connector)
+                .baseUrl("https://kapi.kakao.com")
                 .defaultHeader(HttpHeaders.ACCEPT, MediaType.APPLICATION_JSON_VALUE)
                 .build();
+    }
+
+    public KakaoLoginResponse loginWithKakao(String code) {
+        String accessToken = getAccessTokenFromKakao(code);
+        KakaoUserInfoResponseDto userInfo = getUserInfo(accessToken);
+        return userService.saveOrLogin(userInfo);
     }
 
     public String getAccessTokenFromKakao(String code) {

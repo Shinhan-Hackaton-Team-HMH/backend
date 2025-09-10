@@ -40,21 +40,47 @@ public class ViduService {
     private String callbackUrlBase;
 
     @Async
-    public CompletableFuture<List<JsonNode>> createVideoFromUploadedImagesAsync(Long userId, List<String> imageUrls) {
+    public CompletableFuture<List<JsonNode>> createVideoFromUploadedImagesAsync(Long userId, Long videoTemplateId, List<String> imageUrls) {
         List<JsonNode> results = new ArrayList<>();
-        List<String> templates = List.of("orbit", "orbit_dolly", "zoom_in");
+
+        List<String> templates;
+        if (Long.valueOf(1L).equals(videoTemplateId)) {
+            templates = List.of("zoom_in", "orbit_dolly_fast", "orbit_dolly_fast", "orbit_dolly_fast", "zoom_in");
+        } else {
+            templates = List.of("orbit", "orbit_dolly_fast", "zoom_in", "orbit", "orbit_dolly_fast");
+        }
+
+//        List<String> prompts;
+//        if (Long.valueOf(1L).equals(videoTemplateId)) {
+//            prompts = List.of(
+//                    "\"Video content\\\\n The product remains completely stationary while the camera zooms in to showcase it.\\\\nRequirement:\\\\n1. Camera Movement: Zoom in\"",
+//                    "The camera zooms in very slowly and smoothly orbits clockwise around the subject, showcasing intricate details.\\nRequirements:\\n1.If the image includes natural elements such as water or leaves, the description in the output must mention their subtle, natural movements.\\n2.If the subject is a person, the output description must mention actions such as blinking.\\n3. Motion Level: Middle\\n4. Camera Movement: 'Zoom In, Clockwise Rotation' ",
+//                    "The camera zooms in very slowly and smoothly orbits clockwise around the subject, showcasing intricate details.\\nRequirements:\\n1.If the image includes natural elements such as water or leaves, the description in the output must mention their subtle, natural movements.\\n2.If the subject is a person, the output description must mention actions such as blinking.\\n3. Motion Level: Middle\\n4. Camera Movement: 'Zoom In, Clockwise Rotation' ",
+//                    "The camera zooms in very slowly and smoothly orbits clockwise around the subject, showcasing intricate details.\\nRequirements:\\n1.If the image includes natural elements such as water or leaves, the description in the output must mention their subtle, natural movements.\\n2.If the subject is a person, the output description must mention actions such as blinking.\\n3. Motion Level: Middle\\n4. Camera Movement: 'Zoom In, Clockwise Rotation' ",
+//                    "\"Video content\\\\n The product remains completely stationary while the camera zooms in to showcase it.\\\\nRequirement:\\\\n1. Camera Movement: Zoom in\""
+//            );
+//        } else {
+//            prompts = List.of(
+//                    "The product in the image remains stationary while the camera moves counterclockwise around it.",
+//                    "The camera zooms in very slowly and smoothly orbits clockwise around the subject, showcasing intricate details.\\nRequirements:\\n1.If the image includes natural elements such as water or leaves, the description in the output must mention their subtle, natural movements.\\n2.If the subject is a person, the output description must mention actions such as blinking.\\n3. Motion Level: Middle\\n4. Camera Movement: 'Zoom In, Clockwise Rotation' ",
+//                    "\"Video content\\\\n The product remains completely stationary while the camera zooms in to showcase it.\\\\nRequirement:\\\\n1. Camera Movement: Zoom in\"",
+//                    "\"Video content\\\\n The product remains completely stationary while the camera zooms in to showcase it.\\\\nRequirement:\\\\n1. Camera Movement: Zoom in\"",
+//                    "The camera zooms in very slowly and smoothly orbits clockwise around the subject, showcasing intricate details.\\nRequirements:\\n1.If the image includes natural elements such as water or leaves, the description in the output must mention their subtle, natural movements.\\n2.If the subject is a person, the output description must mention actions such as blinking.\\n3. Motion Level: Middle\\n4. Camera Movement: 'Zoom In, Clockwise Rotation' "
+//            );
+//        }
 
         for (int i = 0; i < imageUrls.size(); i++) {
             String imageUrl = imageUrls.get(i);
-            String template = templates.get(i % templates.size());
+            String template = templates.get(i);
+//            String prompt = prompts.get(i);
 
             // 요청 전 템플릿 및 이미지 URL 로그 출력
-            log.info("[VIDU 요청] 템플릿: {}, 이미지 URL: {}", template, imageUrl);
+            log.info("[VIDU 요청] 순서: {}, 이미지 URL: {}", i, imageUrl);
 
             ViduRequestDto body = new ViduRequestDto();
             body.setTemplate(template);
             body.setImages(List.of(imageUrl));  // 이미지 URL 배열 전달
-            body.setPrompt("This image will be turned into a promotional video for actual digital out-of-home (DOOH) advertising");
+            body.setPrompt("This video will be used for DOOH outdoor advertising. Keep the image as clear and clear as possible.");
             body.setSeed(0);
             body.setCallbackUrl(callbackUrlBase + "/api/vidu/callback");
 

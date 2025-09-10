@@ -71,5 +71,4 @@ public class BusinessController {
             return ResponseEntity.internalServerError().body(new ApiResponse<>("저장 실패", null));
         }
     }
-
 }

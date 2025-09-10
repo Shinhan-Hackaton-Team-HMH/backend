@@ -13,5 +13,6 @@ import java.util.List;
 @AllArgsConstructor
 public class VideoTemplateRequestDto {
     private String bgUrl;
+    private Long bizId;
     private List<TemplateImageRequestDto> items;
 }

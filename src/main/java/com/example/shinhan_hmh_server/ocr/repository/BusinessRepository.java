@@ -8,5 +8,6 @@ import java.util.Optional;
 
 public interface BusinessRepository extends JpaRepository<BusinessEntity, Long> {
     Optional<BusinessEntity> findByUser(User user);
+    Optional<BusinessEntity> findByUser_UserId(Long userId);
     Optional<BusinessEntity> findByBizIdAndUserUserId(Long bizId, Long userId);
 }

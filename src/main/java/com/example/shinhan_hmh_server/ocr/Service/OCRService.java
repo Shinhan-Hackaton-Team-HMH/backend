@@ -1,5 +1,6 @@
 package com.example.shinhan_hmh_server.ocr.Service;
 
+import com.example.shinhan_hmh_server.common.AdvertisingProgressStep;
 import com.example.shinhan_hmh_server.ocr.domain.BusinessEntity;
 import com.example.shinhan_hmh_server.ocr.dto.BusinessResponseDto;
 import com.example.shinhan_hmh_server.ocr.dto.BusinessUpdateRequestDto;
@@ -191,6 +192,10 @@ public class OCRService {
                 .orElseThrow(() -> new IllegalArgumentException("해당 유저의 사업체를 찾을 수 없습니다."));
 
         entity.updateFrom(req);
+
+        // 2. 연관된 User의 progressStep 수정
+        User user = entity.getUser();
+        user.setProgressStep(AdvertisingProgressStep.BUSINESS_REGISTERED);
     }
 
 }

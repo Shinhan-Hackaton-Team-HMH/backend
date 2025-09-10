@@ -8,6 +8,7 @@ import com.example.shinhan_hmh_server.video.dto.VideoResponseDto;
 import com.example.shinhan_hmh_server.video.repository.TemplateVideoRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.Optional;
 
@@ -38,4 +39,19 @@ public class TemplateVideoService {
 
         return new VideoResponseDto(entity.getUrl());
     }
+
+    @Transactional
+    public VideoResponseDto increaseCountByTemplateId(Long templateId) {
+        TemplateVideoEntity entity = templateVideoRepository.findById(templateId)
+                .orElseThrow(() -> new IllegalArgumentException("템플릿 ID에 해당하는 영상이 없습니다."));
+
+        if (entity.getCnt() == null) {
+            entity.setCnt(1L);
+        } else {
+            entity.setCnt(entity.getCnt() + 1);
+        }
+
+        return new VideoResponseDto(entity.getUrl());
+    }
+
 }

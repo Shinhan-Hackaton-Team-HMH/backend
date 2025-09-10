@@ -5,7 +5,6 @@ import lombok.Getter;
 
 @Getter
 @AllArgsConstructor
-public class TestResponse {
-    private String message;
-}
+public class MyPageResponseDto {
 
+}
