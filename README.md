@@ -1,12 +1,12 @@
 <img width="5760" height="3240" alt="Slide 16_9 - 43 (2)" src="https://github.com/user-attachments/assets/40a265a7-dab4-4603-8ce2-0b43cd19af52" />
 
 
-## 📺 Project Overview
+##  🖥️ Project Overview
 - 프로젝트 이름: 자영업자도 손쉽게 광고 제작부터 집행, 광고 결과까지 원스톱으로 해결 가능한 서비스 ‘KT 바로광고'
 - 프로젝트 목적: KT 바로광고의 기존 원스톱 광고 솔루션을 AI를 활용하여 광고 집행뿐만 아니라 광고 제작 영역까지 지원합니다. 이를 통해 소상공인들의 광고 집행 과정의 진입 장벽을 완화하고, KT바로광고의 새로운 솔루션으로 제안합니다. 
 
 
-## 📺 Team
+##  🖥️ Team
 - 팀 이름: HMH ("하면해"라는 뜻의 밈을 차용하여 신한청년해커톤에서 Gen Z의 젊은 열정, 도전의식, 패기를 보여줍니다)
 - 팀 멤버:
 
@@ -16,7 +16,7 @@
 | Design | FE | BE | 
 
 
-## 📺 Key Features
+##  🖥️ Key Features
 1. 광고 업종, 소재 심의 시뮬레이션
     - 사업자등록증·광고 영상 분석으로 업종·소재 적합성 사전 점검
    
@@ -30,7 +30,7 @@
     - QR 링크 이용자 수 트래킹으로 실시청자 수 정보 제공
 
 
-## 📺 Technology Stack
+##  🖥️ Technology Stack
 ### 👉🏻BE
 
 | 언어: ![Java](https://img.shields.io/badge/java-%23ED8B00.svg?style=for-the-badge&logo=openjdk&logoColor=white) , ![SQL](https://img.shields.io/badge/SQL-336791.svg?style=for-the-badge&logo=database&logoColor=white) |
@@ -50,11 +50,10 @@
 | ![Git](https://img.shields.io/badge/git-%23F05033.svg?style=for-the-badge&logo=git&logoColor=white) ![GitHub](https://img.shields.io/badge/github-%23121011.svg?style=for-the-badge&logo=github&logoColor=white) |
 
 
-## 🌿 Past presentation slides
+##  🖥️ Past presentation slides
 <img width="5760" height="3240" alt="Slide 16_9 - 5" src="https://github.com/user-attachments/assets/0d46e2b3-e1f1-4722-a4dd-d5ed432f0785" />
 
 <img width="5760" height="3240" alt="Slide 16_9 - 65 (2)" src="https://github.com/user-attachments/assets/be8690f6-3e62-4be4-a3d1-0f5d5fe3b3f6" />
-
 
 <img width="5760" height="3240" alt="Slide 16_9 - 50" src="https://github.com/user-attachments/assets/bc79c340-5773-4e84-8c36-8f59acf7a439" />
 
