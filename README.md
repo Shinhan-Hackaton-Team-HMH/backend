@@ -59,7 +59,49 @@
 
 <img width="5760" height="3240" alt="Slide 16_9 - 64" src="https://github.com/user-attachments/assets/61245dd7-2382-4d2f-9231-71d7caec559e" />
 
+## 🖥️ Function Description
+[HMH_businessUpload.webm](https://github.com/user-attachments/assets/231c9513-368f-41bd-883f-3ee0019c6479)
 
-[서비스 시연 영상] (https://youtu.be/5_XBmdblgHk)
+**사업자등록증의 업종을 기반으로 적합성을 사전에 검증 및 구글의 OCR 기술을 활용해 텍스트 자동 추출**  
+
+[HMH_deviceSelection.webm](https://github.com/user-attachments/assets/c77fbdb9-0223-4b6e-9ec2-70f4d2433989)
+
+**광고주가 광고 지역, 일정 ,예산을 입력하면 AI가 업종, 위치, 예산 데이터를 기반으로 광고주에게 최적화된 송출기기를 추천**  
+
+[HMH_AutoBudgetDistribution.webm](https://github.com/user-attachments/assets/4fae82c6-da45-4757-9d6e-78a547ebbf83)
+
+**AI가 업종에 맞게 분배한 예산 확인 후 결제**  
+
+[HMH_naverCrawlPage.webm](https://github.com/user-attachments/assets/9276616d-26e0-4140-9778-93e0577fb2e2)
+
+**네이버 플레이스의 가게 링크와 영상에서 강조하고 싶은 가게 키워드를 입력** <br>
+
+[HMH_campaignProduction.webm](https://github.com/user-attachments/assets/c3a0d0ff-9840-43a3-bfae-5adb197e25c8)
+
+- **광고주가 원하는 광고 템플릿을 선택하고, 광고에 사용할 사진 추가가능** <br>
+- **우측에 표시되는 이미지는 앞서 입력한 네이버 플레이스 링크를 기준으로 크롤링된 사진이며, 사용자는 이를 확인한 뒤** <br>
+ **불필요한 이미지를 삭제하거나 원하는 사진을 추가하여 최종적으로 광고에 사용할 이미지 선택** <br>
+- **사용자가 입력한 키워드와 네이버 플레이스의 정보를 기반으로 AI가 자동으로 광고문구 생성** <br>
+
+[HMH_videoAnalyze](https://github.com/user-attachments/assets/a15acc88-353b-41a0-8eb0-92abf2d4310d)
+
+**기업측에서 사용하는 비디오 분석 리포트**
+**ffmpeg를 통해 분석한 영상의 규격 및 해상도 정보와 Google Cloud Video API를 활용한 검사결과 확인 가능** <br>
+
+
+[서비스 시연 영상]  <br>
+https://youtu.be/5_XBmdblgHk
+
+## 📀 AI로 제작한 광고영상 
+**꽃집**<br>
+https://storage.googleapis.com/hackathon_hmh/Four_Seasons%20_video.mp4<br>
+
+**식당**<br>
+https://storage.googleapis.com/hackathon_hmh/template2Video.mp4<br>
+
+**카페**<br>
+https://storage.googleapis.com/hackathon_hmh/sandwichTemplate.mp4<br>
+
+
 
 # 💜Thank you for your interest!💜
